@@ -1,0 +1,6 @@
+{
+  "name": "Palmnest - Hotel Booking Lafia",
+  "description": "Premier hotel booking app for Lafia, Nigeria. Featuring 360° virtual tours, Paystack payments, pay-at-hotel holds, restaurant directory, owner dashboard, and admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
