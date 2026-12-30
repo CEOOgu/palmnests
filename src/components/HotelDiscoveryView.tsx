@@ -132,27 +132,27 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
   return (
     <div className="max-w-5xl mx-auto pb-24 md:pb-12 animate-in fade-in">
       {/* Hero Welcome Banner */}
-      <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 mb-6 bg-gradient-to-br from-emerald-900 via-emerald-800 to-[#143224] text-stone-50 shadow-xl border border-emerald-700/40">
+      <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 mb-6 bg-gradient-to-br from-[#173B27] via-[#1d4830] to-[#0f291b] text-stone-50 shadow-xl border border-[#173B27]/80">
         <div className="relative z-10 max-w-2xl">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400 text-stone-950 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2 mb-2.5">
+            <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#B8863B] text-white shadow-xs">
               Lafia, Nasarawa State
             </span>
-            <span className="text-xs text-emerald-200 font-semibold flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-amber-300" />
+            <span className="text-xs text-stone-200 font-semibold flex items-center gap-1">
+              <Zap className="w-3.5 h-3.5 text-[#D8AD64]" />
               Verified 24/7 Power Hotels
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif text-white">
             Find & Tour Hotel Rooms in Lafia
           </h1>
-          <p className="text-xs sm:text-sm text-stone-200 mt-2 leading-relaxed">
+          <p className="text-xs sm:text-sm text-stone-200/95 mt-2 leading-relaxed">
             Preview air-conditioned suites with 360° panoramic virtual tours, lock rooms for 10 minutes, and pay securely via Paystack or with a 1-hour pay-at-hotel hold fee.
           </p>
         </div>
 
         {/* Decorative palm leaf illustration opacity */}
-        <div className="absolute right-0 bottom-0 opacity-15 pointer-events-none translate-x-10 translate-y-10">
+        <div className="absolute right-0 bottom-0 opacity-12 pointer-events-none translate-x-10 translate-y-10">
           <svg className="w-80 h-80 text-white fill-current" viewBox="0 0 24 24">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
           </svg>
@@ -207,27 +207,27 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
               onClick={() => setShowFilterDrawer(!showFilterDrawer)}
               className={`flex-1 py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 activeFiltersCount > 0
-                  ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm'
-                  : 'bg-stone-50 hover:bg-stone-100 text-stone-800 border-stone-300'
+                  ? 'bg-[#173B27] text-white border-[#173B27] shadow-sm'
+                  : 'bg-[#F9F7F1] hover:bg-stone-100 text-[#173B27] border-stone-300'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filters</span>
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-amber-400 text-stone-950 text-[10px] flex items-center justify-center font-black">
+                <span className="w-4 h-4 rounded-full bg-[#B8863B] text-white text-[10px] flex items-center justify-center font-black">
                   {activeFiltersCount}
                 </span>
               )}
             </button>
 
             {/* View Mode Toggle (List vs Map) */}
-            <div className="flex bg-stone-200/80 p-0.5 rounded-xl border border-stone-300">
+            <div className="flex bg-[#F9F7F1] p-0.5 rounded-xl border border-stone-300">
               <button
                 onClick={() => setViewMode('list')}
                 className={`p-2 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-white text-emerald-900 shadow-sm'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-[#173B27] text-white shadow-sm'
+                    : 'text-stone-600 hover:text-[#173B27]'
                 }`}
                 aria-label="List view"
               >
@@ -237,8 +237,8 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                 onClick={() => setViewMode('map')}
                 className={`p-2 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'map'
-                    ? 'bg-white text-emerald-900 shadow-sm'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-[#173B27] text-white shadow-sm'
+                    : 'text-stone-600 hover:text-[#173B27]'
                 }`}
                 aria-label="Map view"
               >
@@ -256,7 +256,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
               <div>
                 <div className="flex justify-between text-xs font-bold text-stone-800 mb-1">
                   <span>Max Price per Night</span>
-                  <span className="font-mono text-emerald-800">{formatNaira(priceMax)}</span>
+                  <span className="font-mono text-[#173B27]">{formatNaira(priceMax)}</span>
                 </div>
                 <input
                   type="range"
@@ -265,7 +265,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   step="2500"
                   value={priceMax}
                   onChange={(e) => setPriceMax(Number(e.target.value))}
-                  className="w-full accent-emerald-800 cursor-pointer"
+                  className="w-full accent-[#173B27] cursor-pointer"
                 />
               </div>
 
@@ -312,11 +312,11 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('generator247')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.generator247
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
-                  <Zap className="w-3.5 h-3.5 text-amber-400" />
+                  <Zap className="w-3.5 h-3.5 text-[#B8863B]" />
                   <span>24/7 Generator Power</span>
                 </button>
 
@@ -324,11 +324,11 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('solarBackup')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.solarBackup
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#B8863B]" />
                   <span>Solar Inverter Backup</span>
                 </button>
 
@@ -336,7 +336,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('ac')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.ac
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
@@ -348,7 +348,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('wifi')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.wifi
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
@@ -360,7 +360,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('runningWater')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.runningWater
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
@@ -372,7 +372,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('security247')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.security247
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
@@ -384,7 +384,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   onClick={() => toggleAmenity('parking')}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     filterAmenities.parking
-                      ? 'bg-emerald-800 text-white border-emerald-800'
+                      ? 'bg-[#173B27] text-white border-[#173B27]'
                       : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
                   }`}
                 >
@@ -441,12 +441,12 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
 
                   {/* Top badges */}
                   <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900/85 backdrop-blur-md text-emerald-100 border border-emerald-500/30">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#173B27]/90 backdrop-blur-md text-stone-100 border border-white/15">
                       {hotel.area}
                     </span>
 
                     {has360 && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-stone-950 shadow-md">
+                      <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#B8863B] text-white shadow-md">
                         <Eye className="w-3.5 h-3.5" />
                         <span>360° Room Tour</span>
                       </span>
@@ -456,11 +456,11 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   {/* Distance from center & verified rating */}
                   <div className="absolute bottom-3 inset-x-3 text-white flex items-end justify-between">
                     <span className="text-xs text-stone-200 flex items-center gap-1 drop-shadow">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                      <MapPin className="w-3.5 h-3.5 text-[#D8AD64]" />
                       <span>{hotel.location.distanceFromCenterKm} km from Lafia Center</span>
                     </span>
                     <div className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-white text-stone-900 shadow">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                      <Star className="w-3.5 h-3.5 fill-[#B8863B] text-[#B8863B]" />
                       <span>{hotel.rating}</span>
                       <span className="text-stone-400 font-normal">({hotel.reviewCount})</span>
                     </div>
@@ -480,13 +480,13 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                     {/* Key Amenities Badges */}
                     <div className="flex flex-wrap gap-1.5 mt-3">
                       {hotel.amenities.generator247 && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                          <Zap className="w-3 h-3 text-emerald-600" /> 24/7 Power
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#173B27]/8 text-[#173B27] border border-[#173B27]/20">
+                          <Zap className="w-3 h-3 text-[#173B27]" /> 24/7 Power
                         </span>
                       )}
                       {hotel.amenities.solarBackup && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
-                          <Sparkles className="w-3 h-3 text-amber-600" /> Solar Backup
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#B8863B]/10 text-[#8A6124] border border-[#B8863B]/30">
+                          <Sparkles className="w-3 h-3 text-[#B8863B]" /> Solar Backup
                         </span>
                       )}
                       {hotel.amenities.ac && (
@@ -511,7 +511,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
                     <div>
                       <span className="text-[11px] text-stone-500 block">Starting from</span>
-                      <p className="text-lg font-black text-emerald-900 font-mono">
+                      <p className="text-lg font-black text-[#173B27] font-mono">
                         {formatNaira(minPrice)}
                         <span className="text-xs font-normal text-stone-500"> / night</span>
                       </p>
@@ -519,7 +519,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
 
                     <button
                       onClick={() => onSelectHotel(hotel)}
-                      className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+                      className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer"
                     >
                       <span>Explore Rooms</span>
                       <ArrowRight className="w-3.5 h-3.5" />

@@ -28,6 +28,7 @@ import { UserProfileModal } from './components/UserProfileModal';
 import { AuthModal } from './components/AuthModal';
 import { NotificationsCenter } from './components/NotificationsCenter';
 import { evaluateCancellationRefund, formatNaira } from './utils/bookingRules';
+import palmnestsLogo from '../palmnests-logo.png';
 import {
   Building,
   Utensils,
@@ -50,43 +51,43 @@ import {
 export default function App() {
   // Persistent state backed by localStorage
   const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('palmnest_users');
+    const saved = localStorage.getItem('palmnests_users');
     return saved ? JSON.parse(saved) : INITIAL_USERS;
   });
 
   const [currentUser, setCurrentUser] = useState<User>(() => {
-    const savedId = localStorage.getItem('palmnest_current_user_id');
+    const savedId = localStorage.getItem('palmnests_current_user_id');
     const matched = users.find((u) => u.id === savedId);
     return matched || users[0];
   });
 
   const [hotels, setHotels] = useState<Hotel[]>(() => {
-    const saved = localStorage.getItem('palmnest_hotels');
+    const saved = localStorage.getItem('palmnests_hotels');
     return saved ? JSON.parse(saved) : INITIAL_HOTELS;
   });
 
   const [restaurants, setRestaurants] = useState<Restaurant[]>(() => {
-    const saved = localStorage.getItem('palmnest_restaurants');
+    const saved = localStorage.getItem('palmnests_restaurants');
     return saved ? JSON.parse(saved) : INITIAL_RESTAURANTS;
   });
 
   const [bookings, setBookings] = useState<Booking[]>(() => {
-    const saved = localStorage.getItem('palmnest_bookings');
+    const saved = localStorage.getItem('palmnests_bookings');
     return saved ? JSON.parse(saved) : INITIAL_BOOKINGS;
   });
 
   const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
-    const saved = localStorage.getItem('palmnest_notifications');
+    const saved = localStorage.getItem('palmnests_notifications');
     return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
   });
 
   const [settings, setSettings] = useState<SystemSettings>(() => {
-    const saved = localStorage.getItem('palmnest_settings');
+    const saved = localStorage.getItem('palmnests_settings');
     return saved ? JSON.parse(saved) : INITIAL_SYSTEM_SETTINGS;
   });
 
   const [lowDataMode, setLowDataMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('palmnest_low_data');
+    const saved = localStorage.getItem('palmnests_low_data');
     return saved === 'true';
   });
 
@@ -102,35 +103,35 @@ export default function App() {
 
   // Sync to LocalStorage
   useEffect(() => {
-    localStorage.setItem('palmnest_users', JSON.stringify(users));
+    localStorage.setItem('palmnests_users', JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_current_user_id', currentUser.id);
+    localStorage.setItem('palmnests_current_user_id', currentUser.id);
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_hotels', JSON.stringify(hotels));
+    localStorage.setItem('palmnests_hotels', JSON.stringify(hotels));
   }, [hotels]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_restaurants', JSON.stringify(restaurants));
+    localStorage.setItem('palmnests_restaurants', JSON.stringify(restaurants));
   }, [restaurants]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_bookings', JSON.stringify(bookings));
+    localStorage.setItem('palmnests_bookings', JSON.stringify(bookings));
   }, [bookings]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_notifications', JSON.stringify(notifications));
+    localStorage.setItem('palmnests_notifications', JSON.stringify(notifications));
   }, [notifications]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_settings', JSON.stringify(settings));
+    localStorage.setItem('palmnests_settings', JSON.stringify(settings));
   }, [settings]);
 
   useEffect(() => {
-    localStorage.setItem('palmnest_low_data', String(lowDataMode));
+    localStorage.setItem('palmnests_low_data', String(lowDataMode));
   }, [lowDataMode]);
 
   // Notifications helper
@@ -319,38 +320,33 @@ export default function App() {
   const unreadNotifsCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-[#fcf9f2] text-stone-900 font-sans selection:bg-emerald-200">
+    <div className="min-h-screen bg-[#F9F7F1] text-stone-900 font-sans selection:bg-[#173B27]/15">
       {/* Top Application Header */}
-      <header className="sticky top-0 z-40 bg-emerald-900/95 backdrop-blur-md text-stone-50 border-b border-emerald-800 shadow-md">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-[#173B27] border-b border-stone-200/90 shadow-xs">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           {/* Logo & Destination */}
-          <div
+          <button
+            type="button"
             onClick={() => {
               setActiveTab('hotels');
               setSelectedHotel(null);
             }}
-            className="flex items-center gap-2.5 cursor-pointer select-none"
+            className="flex items-center gap-2.5 cursor-pointer select-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#173B27]/40 rounded-xl"
+            aria-label="Palmnests Home"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-300 flex items-center justify-center text-emerald-950 font-black shadow-md border border-amber-200">
-              <span className="text-xl font-serif">P</span>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-lg sm:text-xl font-serif tracking-tight text-white">
-                  Palmnest
-                </span>
-                <span className="text-[10px] font-extrabold bg-amber-400 text-emerald-950 px-1.5 py-0.2 rounded-full uppercase tracking-wider">
-                  Lafia
-                </span>
-              </div>
-              <p className="text-[10px] text-emerald-200 -mt-0.5 hidden sm:block">
-                Hotels & 360° Tours in Nasarawa State
-              </p>
-            </div>
-          </div>
+            <img
+              src={palmnestsLogo}
+              alt="Palmnests"
+              className="h-9 sm:h-10 w-auto object-contain"
+              referrerPolicy="no-referrer"
+            />
+            <span className="text-[10px] font-extrabold bg-[#B8863B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+              Lafia
+            </span>
+          </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-emerald-950/60 p-1 rounded-2xl border border-emerald-800/60">
+          <nav className="hidden md:flex items-center gap-1 bg-[#F9F7F1] p-1 rounded-2xl border border-stone-200/90">
             <button
               onClick={() => {
                 setActiveTab('hotels');
@@ -358,8 +354,8 @@ export default function App() {
               }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'hotels'
-                  ? 'bg-emerald-800 text-stone-50 shadow-sm'
-                  : 'text-emerald-200 hover:text-white'
+                  ? 'bg-[#173B27] text-white shadow-sm'
+                  : 'text-[#173B27]/80 hover:text-[#173B27] hover:bg-white/80'
               }`}
             >
               Hotels & Stays
@@ -371,8 +367,8 @@ export default function App() {
               }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'restaurants'
-                  ? 'bg-emerald-800 text-stone-50 shadow-sm'
-                  : 'text-emerald-200 hover:text-white'
+                  ? 'bg-[#173B27] text-white shadow-sm'
+                  : 'text-[#173B27]/80 hover:text-[#173B27] hover:bg-white/80'
               }`}
             >
               Restaurants & Dining
@@ -384,8 +380,8 @@ export default function App() {
               }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'owner'
-                  ? 'bg-emerald-800 text-stone-50 shadow-sm'
-                  : 'text-emerald-200 hover:text-white'
+                  ? 'bg-[#173B27] text-white shadow-sm'
+                  : 'text-[#173B27]/80 hover:text-[#173B27] hover:bg-white/80'
               }`}
             >
               Hotel Owner Portal
@@ -397,8 +393,8 @@ export default function App() {
               }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'admin'
-                  ? 'bg-amber-400 text-stone-950 shadow-sm'
-                  : 'text-amber-300 hover:text-white'
+                  ? 'bg-[#B8863B] text-white shadow-sm'
+                  : 'text-[#9A6E2A] hover:text-[#173B27] hover:bg-white/80'
               }`}
             >
               Admin HQ
@@ -412,8 +408,8 @@ export default function App() {
               onClick={() => setLowDataMode(!lowDataMode)}
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 lowDataMode
-                  ? 'bg-emerald-700 text-amber-200 border-amber-400/50 shadow-xs'
-                  : 'bg-emerald-950/50 text-emerald-300 border-emerald-800 hover:text-white'
+                  ? 'bg-[#173B27] text-white border-[#173B27] shadow-xs'
+                  : 'bg-[#F9F7F1] text-[#173B27] border-stone-200 hover:bg-stone-100'
               }`}
               title="Low-Data Mode optimizes bandwidth on slow mobile networks by compressing images and lazy-loading 360° virtual tours"
             >
@@ -426,12 +422,12 @@ export default function App() {
             {/* Notifications Bell */}
             <button
               onClick={() => setShowNotifications(true)}
-              className="relative p-2 rounded-xl bg-emerald-950/60 border border-emerald-800/80 text-emerald-200 hover:text-white transition-colors cursor-pointer"
+              className="relative p-2 rounded-xl bg-[#F9F7F1] border border-stone-200 text-[#173B27] hover:bg-stone-100 transition-colors cursor-pointer"
               aria-label="Open notifications"
             >
               <Bell className="w-4 h-4" />
               {unreadNotifsCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-emerald-950 text-[10px] font-black flex items-center justify-center animate-pulse">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B8863B] text-white text-[10px] font-black flex items-center justify-center shadow-xs">
                   {unreadNotifsCount}
                 </span>
               )}
@@ -440,16 +436,16 @@ export default function App() {
             {/* Active User / Profile Button */}
             <button
               onClick={() => setShowProfileModal(true)}
-              className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-xl bg-emerald-950/60 border border-emerald-800/80 hover:bg-emerald-800/70 transition-all cursor-pointer text-left"
+              className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-xl bg-[#F9F7F1] border border-stone-200 hover:bg-stone-100 transition-all cursor-pointer text-left"
             >
-              <div className="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold flex items-center justify-center text-xs">
+              <div className="w-7 h-7 rounded-lg bg-[#B8863B] text-white font-bold flex items-center justify-center text-xs shadow-xs">
                 {currentUser.name.charAt(0)}
               </div>
               <div className="hidden lg:block text-xs leading-none">
-                <span className="font-bold text-stone-100 block truncate max-w-[100px]">
+                <span className="font-bold text-[#173B27] block truncate max-w-[100px]">
                   {currentUser.name.split(' ')[0]}
                 </span>
-                <span className="text-[10px] text-amber-300 uppercase tracking-wider font-semibold">
+                <span className="text-[10px] text-[#9A6E2A] uppercase tracking-wider font-semibold">
                   {currentUser.role}
                 </span>
               </div>
@@ -536,8 +532,8 @@ export default function App() {
           }}
           className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
             activeTab === 'hotels' && !selectedHotel
-              ? 'text-emerald-800 font-extrabold'
-              : 'text-stone-500 hover:text-stone-900'
+              ? 'text-[#173B27] font-extrabold'
+              : 'text-stone-500 hover:text-[#173B27]'
           }`}
         >
           <Building className="w-5 h-5" />
@@ -551,8 +547,8 @@ export default function App() {
           }}
           className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
             activeTab === 'restaurants'
-              ? 'text-emerald-800 font-extrabold'
-              : 'text-stone-500 hover:text-stone-900'
+              ? 'text-[#173B27] font-extrabold'
+              : 'text-stone-500 hover:text-[#173B27]'
           }`}
         >
           <Utensils className="w-5 h-5" />
@@ -566,8 +562,8 @@ export default function App() {
           }}
           className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
             activeTab === 'owner'
-              ? 'text-emerald-800 font-extrabold'
-              : 'text-stone-500 hover:text-stone-900'
+              ? 'text-[#173B27] font-extrabold'
+              : 'text-stone-500 hover:text-[#173B27]'
           }`}
         >
           <ShieldCheck className="w-5 h-5" />
@@ -581,8 +577,8 @@ export default function App() {
           }}
           className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
             activeTab === 'admin'
-              ? 'text-amber-600 font-extrabold'
-              : 'text-stone-500 hover:text-stone-900'
+              ? 'text-[#B8863B] font-extrabold'
+              : 'text-stone-500 hover:text-[#173B27]'
           }`}
         >
           <Settings className="w-5 h-5" />
@@ -591,7 +587,7 @@ export default function App() {
 
         <button
           onClick={() => setShowProfileModal(true)}
-          className="flex flex-col items-center py-1.5 px-3 rounded-xl text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
+          className="flex flex-col items-center py-1.5 px-3 rounded-xl text-stone-500 hover:text-[#173B27] transition-colors cursor-pointer"
         >
           <UserIcon className="w-5 h-5" />
           <span className="text-[10px] mt-0.5">Profile</span>

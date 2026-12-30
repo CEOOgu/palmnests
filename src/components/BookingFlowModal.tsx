@@ -111,7 +111,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
   const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!acceptedPolicy) {
-      alert('Please agree to the Palmnest Cancellation Policy to proceed.');
+      alert('Please agree to the Palmnests Cancellation Policy to proceed.');
       return;
     }
     if (isLockExpired) {
@@ -124,7 +124,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
   const handlePaymentSuccess = (paymentRef: string, method: string) => {
     setShowPaystackModal(false);
 
-    // Generate authentic Palmnest Lafia booking code
+    // Generate authentic Palmnests Lafia booking code
     const randomCode = Math.floor(1000 + Math.random() * 9000);
     const bookingCode = `PLM-LAF-${randomCode}`;
     const now = new Date();
@@ -166,8 +166,8 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
 
     // Notify guest via SMS & email simulation
     const smsMessage = isHold
-      ? `PALMNEST: Hold secured for ${room.name} at ${hotel.name}. Code: ${bookingCode}. Present code at front desk within 1 hour to check in.`
-      : `PALMNEST: Confirmed booking at ${hotel.name}! Code: ${bookingCode}. Check-in: ${checkInDate}. Present this code at reception.`;
+      ? `PALMNESTS: Hold secured for ${room.name} at ${hotel.name}. Code: ${bookingCode}. Present code at front desk within 1 hour to check in.`
+      : `PALMNESTS: Confirmed booking at ${hotel.name}! Code: ${bookingCode}. Check-in: ${checkInDate}. Present this code at reception.`;
 
     onSendNotification(
       isHold ? 'Pay-at-Hotel Hold Active' : 'Booking Confirmed!',
@@ -181,19 +181,19 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/75 backdrop-blur-sm animate-in fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg bg-stone-50 rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 max-h-[94vh] flex flex-col">
         {/* Header with 10-Minute Lock Banner */}
-        <div className="bg-emerald-800 text-stone-50 p-4 shrink-0 flex items-center justify-between">
+        <div className="bg-[#173B27] text-stone-50 p-4 shrink-0 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-900/60 border border-emerald-500/30 flex items-center justify-center text-amber-300">
+            <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#E3BA73]">
               <Lock className="w-4 h-4" />
             </div>
             <div>
               <h3 className="font-bold text-sm text-stone-100">Reserve Room & Pay</h3>
-              <p className="text-[11px] text-emerald-200">{hotel.name} • {room.name}</p>
+              <p className="text-[11px] text-stone-200">{hotel.name} • {room.name}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-emerald-200 hover:text-white hover:bg-emerald-700/60 transition-colors"
+            className="p-1 rounded-full text-stone-200 hover:text-white hover:bg-white/10 transition-colors"
             aria-label="Close booking modal"
           >
             <X className="w-5 h-5" />
@@ -260,14 +260,14 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
                 <span>SMS Sent to {completedBooking.userPhone}</span>
               </div>
               <p className="text-stone-700 text-[11px] bg-white p-2.5 rounded-xl border border-emerald-100 italic">
-                "PALMNEST: Your reservation for {completedBooking.roomName} at {completedBooking.hotelName} is locked. Code: {completedBooking.bookingCode}. Check-in: {completedBooking.checkInDate}."
+                "PALMNESTS: Your reservation for {completedBooking.roomName} at {completedBooking.hotelName} is locked. Code: {completedBooking.bookingCode}. Check-in: {completedBooking.checkInDate}."
               </p>
             </div>
 
             <div className="flex items-center gap-3 pt-2">
               <button
                 onClick={() => setShowReceipt(true)}
-                className="flex-1 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
               >
                 <span>View Full Receipt & QR</span>
               </button>
@@ -458,8 +458,8 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
             <div className="bg-stone-50 border border-stone-300 rounded-2xl p-3.5 space-y-2">
               <div className="text-[11px] text-stone-600 space-y-1 leading-relaxed">
                 <p className="font-bold text-stone-900 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>Palmnest Lafia Cancellation & Refund Policy</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#173B27]" />
+                  <span>Palmnests Lafia Cancellation & Refund Policy</span>
                 </p>
                 <p>
                   • <b>Free cancellation:</b> 100% full refund up to 24 hours prior to check-in.
@@ -478,7 +478,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
                   type="checkbox"
                   checked={acceptedPolicy}
                   onChange={(e) => setAcceptedPolicy(e.target.checked)}
-                  className="mt-0.5 rounded text-emerald-700 focus:ring-emerald-600"
+                  className="mt-0.5 rounded text-[#173B27] focus:ring-[#173B27]"
                   required
                 />
                 <span className="text-xs font-semibold text-stone-900">
@@ -494,7 +494,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
               className={`w-full py-3.5 rounded-2xl font-bold text-sm text-stone-50 shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 isLockExpired || !acceptedPolicy
                   ? 'bg-stone-400 cursor-not-allowed opacity-75'
-                  : 'bg-emerald-800 hover:bg-emerald-700 active:scale-98'
+                  : 'bg-[#173B27] hover:bg-[#1f4e34] active:scale-98'
               }`}
             >
               <span>Continue to Paystack ({formatNaira(breakdown.amountToPayNow)})</span>

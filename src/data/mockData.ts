@@ -44,7 +44,7 @@ export const INITIAL_USERS: User[] = [
   {
     id: 'user-admin-1',
     name: 'Emmanuel Ogu (Admin)',
-    email: 'admin@palmnest.ng',
+    email: 'admin@palmnests.ng',
     phone: '+234 806 777 0000',
     role: 'admin',
     noShowCount: 0,
@@ -141,7 +141,7 @@ export const INITIAL_HOTELS: Hotel[] = [
       {
         id: 'room-taal-presidential',
         hotelId: 'hotel-taal-conference',
-        name: 'Palmnest Presidential Wing',
+        name: 'Palmnests Presidential Wing',
         type: 'presidential_suite',
         pricePerNight: 75000,
         bedSize: 'Emperor Royal Bed (8x7)',
@@ -507,7 +507,7 @@ export const INITIAL_RESTAURANTS: Restaurant[] = [
       },
       {
         id: 'menu-chops-platter',
-        name: 'Palmnest Grand Small Chops Platter',
+        name: 'Palmnests Grand Small Chops Platter',
         category: 'Small Chops',
         price: 3200,
         description: 'Samosas, spring rolls, puff-puff, spicy gizzard cubes, and peppered snails.',

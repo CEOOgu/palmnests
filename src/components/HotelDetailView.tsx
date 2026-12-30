@@ -151,11 +151,11 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
           {/* Hotel Title Overlaid on Image */}
           <div className="absolute bottom-4 left-4 right-4 text-stone-50">
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700/80 text-emerald-100 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#173B27]/90 text-stone-100 border border-white/15">
                 {hotel.area}
               </span>
-              <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950">
-                <Star className="w-3.5 h-3.5 fill-stone-950" />
+              <span className="flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#B8863B] text-white shadow-xs">
+                <Star className="w-3.5 h-3.5 fill-white" />
                 {hotel.rating} ({hotel.reviewCount} verified reviews)
               </span>
             </div>
@@ -163,7 +163,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               {hotel.name}
             </h1>
             <p className="text-xs sm:text-sm text-stone-300 mt-1 flex items-center gap-1">
-              <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
+              <MapPin className="w-4 h-4 text-[#D8AD64] shrink-0" />
               <span>{hotel.address}</span>
             </p>
           </div>
@@ -176,7 +176,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               key={idx}
               onClick={() => setActivePhotoIdx(idx)}
               className={`relative w-16 h-12 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                activePhotoIdx === idx ? 'border-amber-400 scale-105' : 'border-transparent opacity-60'
+                activePhotoIdx === idx ? 'border-[#B8863B] scale-105' : 'border-transparent opacity-60'
               }`}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />
@@ -191,8 +191,8 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
           onClick={() => setActiveTab('rooms')}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'rooms'
-              ? 'bg-emerald-800 text-stone-50 shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-stone-50 shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Rooms & 360° Tours ({hotel.rooms.length})
@@ -201,8 +201,8 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
           onClick={() => setActiveTab('amenities')}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'amenities'
-              ? 'bg-emerald-800 text-stone-50 shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-stone-50 shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Hotel Amenities & Power
@@ -211,8 +211,8 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
           onClick={() => setActiveTab('reviews')}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'reviews'
-              ? 'bg-emerald-800 text-stone-50 shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-stone-50 shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Guest Reviews ({hotel.reviewCount})
@@ -230,12 +230,12 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                 onClick={() => setSelectedRoomId(room.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
                   selectedRoom.id === room.id
-                    ? 'bg-emerald-800 text-white shadow-md'
+                    ? 'bg-[#173B27] text-white shadow-md'
                     : 'bg-stone-200/80 text-stone-700 hover:bg-stone-300'
                 }`}
               >
                 <span>{room.name}</span>
-                <span className="ml-2 font-mono text-amber-300">
+                <span className={`ml-2 font-mono ${selectedRoom.id === room.id ? 'text-[#E3BA73]' : 'text-[#8A6124]'}`}>
                   {formatNaira(room.pricePerNight)}
                 </span>
               </button>
@@ -268,13 +268,13 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               <div className="flex items-center justify-between sm:flex-col sm:items-end gap-1">
                 <div>
                   <span className="text-xs text-stone-500 block sm:text-right">Price per night</span>
-                  <p className="text-2xl font-black text-emerald-900 font-mono">
+                  <p className="text-2xl font-black text-[#173B27] font-mono">
                     {formatNaira(selectedRoom.pricePerNight)}
                   </p>
                 </div>
                 <button
                   onClick={() => onBookRoom(selectedRoom)}
-                  className="px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  className="px-6 py-3 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <span>Reserve Room</span>
                   <ArrowRight className="w-4 h-4" />
@@ -431,12 +431,12 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                   {hotel.rating}
                 </span>
                 <div>
-                  <div className="flex items-center text-amber-500">
+                  <div className="flex items-center text-[#B8863B]">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
                         className={`w-4 h-4 ${
-                          i < Math.floor(hotel.rating) ? 'fill-amber-400' : 'text-stone-300'
+                          i < Math.floor(hotel.rating) ? 'fill-[#B8863B]' : 'text-stone-300'
                         }`}
                       />
                     ))}
@@ -453,7 +453,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               {hasCompletedStay ? (
                 <button
                   onClick={() => setShowReviewModal(true)}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                 >
                   <MessageSquare className="w-4 h-4" />
                   <span>Write Verified Review</span>
@@ -481,13 +481,13 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                     Verified Stay
                   </span>
                 </div>
-                <div className="flex items-center text-amber-500">
-                  <Star className="w-3.5 h-3.5 fill-amber-400" />
+                <div className="flex items-center text-[#B8863B]">
+                  <Star className="w-3.5 h-3.5 fill-[#B8863B]" />
                   <span className="text-xs font-bold ml-1 text-stone-900">5.0</span>
                 </div>
               </div>
               <p className="text-xs text-stone-700">
-                "The power did not blink once throughout my 3-day conference in Lafia. The AC was ice cold, and the 360 preview on Palmnest showed me exactly what the room looked like before I arrived."
+                "The power did not blink once throughout my 3-day conference in Lafia. The AC was ice cold, and the 360 preview on Palmnests showed me exactly what the room looked like before I arrived."
               </p>
               <div className="flex gap-1.5 flex-wrap">
                 <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
@@ -507,8 +507,8 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                     Verified Stay
                   </span>
                 </div>
-                <div className="flex items-center text-amber-500">
-                  <Star className="w-3.5 h-3.5 fill-amber-400" />
+                <div className="flex items-center text-[#B8863B]">
+                  <Star className="w-3.5 h-3.5 fill-[#B8863B]" />
                   <span className="text-xs font-bold ml-1 text-stone-900">4.8</span>
                 </div>
               </div>
@@ -556,7 +556,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                       <Star
                         className={`w-7 h-7 ${
                           star <= reviewRating
-                            ? 'fill-amber-400 text-amber-500'
+                            ? 'fill-[#B8863B] text-[#B8863B]'
                             : 'text-stone-300'
                         }`}
                       />
@@ -581,7 +581,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                       onClick={() => toggleTag(tag)}
                       className={`text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
                         reviewTags.includes(tag)
-                          ? 'bg-emerald-800 text-white border-emerald-800 font-bold'
+                          ? 'bg-[#173B27] text-white border-[#173B27] font-bold'
                           : 'bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200'
                       }`}
                     >
@@ -601,7 +601,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Share details about the bed, power, Wi-Fi speed, and front desk service..."
-                  className="w-full p-3 rounded-xl border border-stone-300 text-xs text-stone-900 outline-none focus:border-emerald-700"
+                  className="w-full p-3 rounded-xl border border-stone-300 text-xs text-stone-900 outline-none focus:border-[#173B27]"
                   required
                 />
               </div>
@@ -616,7 +616,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md"
+                  className="flex-1 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md"
                 >
                   Submit Review
                 </button>

@@ -42,7 +42,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
         const newUser: User = {
           id: `user-${Date.now()}`,
           name: fullName || 'Lafia Traveler',
-          email: email || `${phone.replace(/\s+/g, '')}@palmnest.ng`,
+          email: email || `${phone.replace(/\s+/g, '')}@palmnests.ng`,
           phone: phone,
           role: 'guest',
           noShowCount: 0,
@@ -96,21 +96,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm animate-in fade-in">
       <div className="relative w-full max-w-md bg-stone-50 rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
         {/* Header */}
-        <div className="bg-emerald-800 text-stone-50 p-6 flex items-center justify-between">
+        <div className="bg-[#173B27] text-stone-50 p-6 flex items-center justify-between">
           <div>
-            <span className="text-xs uppercase tracking-wider font-extrabold text-amber-300">
-              Palmnest Account
+            <span className="text-xs uppercase tracking-wider font-extrabold text-[#E3BA73]">
+              Palmnests Account
             </span>
             <h3 className="text-xl font-bold font-serif text-white mt-0.5">
-              {isSignUp ? 'Create Your Account' : 'Welcome to Palmnest'}
+              {isSignUp ? 'Create Your Account' : 'Welcome to Palmnests'}
             </h3>
-            <p className="text-xs text-emerald-200 mt-0.5">
+            <p className="text-xs text-stone-300 mt-0.5">
               Book hotel rooms and view 360° virtual tours in Lafia
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-emerald-200 hover:text-white"
+            className="p-1 rounded-full text-stone-200 hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -237,7 +237,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full py-3 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
               >
                 {isSubmitting ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -293,7 +293,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full py-3 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
               >
                 {isSubmitting ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -308,10 +308,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
           <div className="text-center pt-2 border-t border-stone-200">
             <button
               onClick={() => setIsSignUp(!isSignUp)}
-              className="text-xs text-emerald-800 hover:underline font-semibold"
+              className="text-xs text-[#173B27] hover:underline font-semibold"
             >
               {isSignUp
-                ? 'Already have a Palmnest account? Sign in'
+                ? 'Already have a Palmnests account? Sign in'
                 : "Don't have an account? Sign up in 10 seconds"}
             </button>
           </div>

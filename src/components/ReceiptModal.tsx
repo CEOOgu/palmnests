@@ -31,19 +31,19 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ booking, onClose }) 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm animate-in fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg bg-stone-50 rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-6">
         {/* Header Ribbon */}
-        <div className="bg-emerald-800 text-stone-50 p-6 relative overflow-hidden">
+        <div className="bg-[#173B27] text-stone-50 p-6 relative overflow-hidden">
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center gap-2">
-              <span className="text-xl font-extrabold tracking-tight font-serif text-amber-200">
-                Palmnest
+              <span className="text-xl font-extrabold tracking-tight font-serif text-[#E3BA73]">
+                Palmnests
               </span>
-              <span className="text-xs bg-emerald-900/80 px-2 py-0.5 rounded-full border border-emerald-600/40 text-emerald-200">
+              <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full border border-white/15 text-stone-200">
                 Lafia Official Receipt
               </span>
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-full text-emerald-200 hover:text-white hover:bg-emerald-700/60 transition-colors"
+              className="p-1 rounded-full text-stone-200 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Close receipt"
             >
               <X className="w-5 h-5" />
@@ -52,20 +52,20 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ booking, onClose }) 
 
           <div className="mt-4 flex items-center justify-between relative z-10">
             <div>
-              <span className="text-xs text-emerald-200 uppercase tracking-wider block">
+              <span className="text-xs text-stone-300 uppercase tracking-wider block">
                 Booking Reference
               </span>
-              <p className="font-mono font-black text-2xl tracking-wider text-amber-300">
+              <p className="font-mono font-black text-2xl tracking-wider text-[#E3BA73]">
                 {booking.bookingCode}
               </p>
             </div>
             <div className="text-right">
-              <span className="text-xs text-emerald-200 block">Status</span>
+              <span className="text-xs text-stone-300 block">Status</span>
               <span
                 className={`inline-block px-2.5 py-1 text-xs font-bold rounded-full ${
                   isHold
-                    ? 'bg-amber-400 text-amber-950'
-                    : 'bg-emerald-400 text-emerald-950'
+                    ? 'bg-[#B8863B] text-white'
+                    : 'bg-emerald-500 text-white'
                 }`}
               >
                 {isHold ? '1-Hour Hold Active' : 'Confirmed & Paid'}
@@ -182,7 +182,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ booking, onClose }) 
             </button>
             <button
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span>Done</span>
             </button>

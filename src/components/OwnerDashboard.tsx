@@ -127,14 +127,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab('checkin')}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-md transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#B8863B] hover:bg-[#9E702E] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
             <KeyRound className="w-4 h-4" />
             <span>Verify Arrival Code</span>
           </button>
           <button
             onClick={() => setShowAddRoomModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Room</span>
@@ -166,7 +166,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             {formatNaira(ownerPayout)}
           </p>
           <p className="text-[11px] text-emerald-800 mt-1">
-            After {(commissionRate * 100).toFixed(0)}% Palmnest commission ({formatNaira(commissionAmount)})
+            After {(commissionRate * 100).toFixed(0)}% Palmnests commission ({formatNaira(commissionAmount)})
           </p>
         </div>
 
@@ -190,8 +190,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
           onClick={() => setActiveTab('checkin')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'checkin'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Check-in Arrival Scanner
@@ -200,8 +200,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
           onClick={() => setActiveTab('bookings')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'bookings'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Bookings & Holds ({ownerBookings.length})
@@ -210,8 +210,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
           onClick={() => setActiveTab('rooms')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'rooms'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Room Inventory & 360 Tours
@@ -222,14 +222,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
       {activeTab === 'checkin' && (
         <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-6">
           <div className="max-w-md mx-auto text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#B8863B]/15 text-[#8A6124] flex items-center justify-center mx-auto">
               <KeyRound className="w-6 h-6" />
             </div>
             <h2 className="text-xl font-bold text-stone-900">
               Verify Guest Booking Code
             </h2>
             <p className="text-xs text-stone-600">
-              When a guest arrives at reception, ask for their Palmnest booking code (e.g. <b>PLM-LAF-7741</b>) to verify reservation, confirm arrival, and collect any remaining balance.
+              When a guest arrives at reception, ask for their Palmnests booking code (e.g. <b>PLM-LAF-7741</b>) to verify reservation, confirm arrival, and collect any remaining balance.
             </p>
 
             <form onSubmit={handleVerifyCodeSubmit} className="pt-4 space-y-3">
@@ -239,14 +239,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                   value={inputCode}
                   onChange={(e) => setInputCode(e.target.value.toUpperCase())}
                   placeholder="Enter code e.g. PLM-LAF-7741"
-                  className="w-full text-center text-lg font-mono font-bold tracking-wider px-4 py-3 rounded-2xl border-2 border-stone-300 focus:border-emerald-600 outline-none uppercase"
+                  className="w-full text-center text-lg font-mono font-bold tracking-wider px-4 py-3 rounded-2xl border-2 border-stone-300 focus:border-[#173B27] outline-none uppercase"
                   required
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md transition-all cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md transition-all cursor-pointer"
               >
                 Verify Code & Check-in Guest
               </button>
@@ -508,7 +508,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-800 text-white font-bold"
+                  className="flex-1 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-white font-bold"
                 >
                   Save Room
                 </button>

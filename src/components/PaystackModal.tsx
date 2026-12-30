@@ -51,9 +51,9 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
 
   // Dynamic virtual account for bank transfer simulation
   const virtualAccount = {
-    bankName: 'Wema Bank (Palmnest Paystack Checkout)',
+    bankName: 'Wema Bank (Palmnests Paystack Checkout)',
     accountNumber: '0289418294',
-    accountName: 'PALMNEST / LAFIA RESERVATION',
+    accountName: 'PALMNESTS / LAFIA RESERVATION',
   };
 
   useEffect(() => {
@@ -150,12 +150,12 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
         {/* Transaction Summary Header */}
         <div className="bg-stone-100 border-b border-stone-200 px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="text-xs text-stone-500 font-medium">Paying to Palmnest Lafia</p>
+            <p className="text-xs text-stone-500 font-medium">Paying to Palmnests Lafia</p>
             <p className="text-xs text-stone-700 truncate max-w-[200px] font-semibold">
               {hotelName}
             </p>
             {isHoldFee && (
-              <span className="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800 border border-amber-300">
+              <span className="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-bold rounded bg-[#B8863B]/15 text-[#8A6124] border border-[#B8863B]/40">
                 1-Hour Hold Fee
               </span>
             )}
@@ -173,7 +173,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
             </div>
             <h4 className="text-xl font-bold text-stone-900">Payment Verified!</h4>
             <p className="text-xs text-stone-600 mt-1">
-              Confirmed via Paystack. Generating your Palmnest booking receipt...
+              Confirmed via Paystack. Generating your Palmnests booking receipt...
             </p>
           </div>
         ) : otpPrompt ? (
@@ -317,7 +317,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span>
                     Your card credentials are tokenized directly with Paystack’s PCI-DSS Level 1
-                    certified gateway. Palmnest never stores card details.
+                    certified gateway. Palmnests never stores card details.
                   </span>
                 </div>
 
@@ -397,7 +397,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
                 <button
                   onClick={handleTransferPaid}
                   disabled={isProcessing}
-                  className="w-full py-3 rounded-xl font-bold text-sm bg-emerald-700 hover:bg-emerald-600 text-white shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 rounded-xl font-bold text-sm bg-[#173B27] hover:bg-[#1f4e34] text-white shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isProcessing ? (
                     <>
@@ -473,7 +473,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
         {/* Footer */}
         <div className="bg-stone-100 border-t border-stone-200 px-6 py-2.5 flex items-center justify-between text-[11px] text-stone-500">
           <span>Booking Ref: {bookingCode}</span>
-          <span className="font-medium">Palmnest Lafia Hub</span>
+          <span className="font-medium">Palmnests Lafia Hub</span>
         </div>
       </div>
     </div>

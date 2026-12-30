@@ -78,7 +78,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
     <div className="max-w-5xl mx-auto pb-24 md:pb-12 animate-in fade-in">
       {/* Hero Header */}
       <div className="mb-6">
-        <span className="text-xs uppercase tracking-wider font-extrabold text-emerald-800 bg-emerald-100/70 px-3 py-1 rounded-full border border-emerald-300">
+        <span className="text-xs uppercase tracking-wider font-extrabold text-white bg-[#B8863B] px-3 py-1 rounded-full shadow-xs">
           Lafia Dining & Street Food Guide
         </span>
         <h1 className="text-2xl sm:text-3xl font-black text-stone-900 font-serif mt-2">
@@ -113,8 +113,8 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                   onClick={() => setPriceFilter(p)}
                   className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                     priceFilter === p
-                      ? 'bg-emerald-800 text-white shadow-sm'
-                      : 'text-stone-700 hover:text-stone-900'
+                      ? 'bg-[#173B27] text-white shadow-sm'
+                      : 'text-stone-700 hover:text-[#173B27]'
                   }`}
                 >
                   {p === 'all' ? 'All' : p}
@@ -154,10 +154,10 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
               <div className="absolute top-3 left-3 flex gap-2">
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-900/80 backdrop-blur-md text-emerald-200 border border-emerald-500/30">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#173B27]/90 backdrop-blur-md text-stone-100 border border-white/15">
                   {rest.cuisine}
                 </span>
-                <span className="px-2 py-1 rounded-full text-[11px] font-bold bg-stone-900/80 backdrop-blur-md text-amber-300 font-mono">
+                <span className="px-2 py-1 rounded-full text-[11px] font-bold bg-stone-900/80 backdrop-blur-md text-[#E3BA73] font-mono">
                   {rest.priceRange}
                 </span>
               </div>
@@ -166,12 +166,12 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                 <div>
                   <h3 className="font-bold text-lg text-white font-serif">{rest.name}</h3>
                   <p className="text-xs text-stone-300 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                    <MapPin className="w-3.5 h-3.5 text-[#D8AD64]" />
                     <span>{rest.area}, Lafia</span>
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-400 text-stone-950">
-                  <Star className="w-3.5 h-3.5 fill-stone-950" />
+                <div className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#B8863B] text-white shadow-xs">
+                  <Star className="w-3.5 h-3.5 fill-white" />
                   <span>{rest.rating}</span>
                 </div>
               </div>
@@ -208,11 +208,11 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                       >
                         <div className="flex items-center gap-1.5 truncate">
                           {item.isPopular && (
-                            <Flame className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <Flame className="w-3.5 h-3.5 text-[#B8863B] shrink-0" />
                           )}
                           <span className="font-medium text-stone-900 truncate">{item.name}</span>
                         </div>
-                        <span className="font-mono font-bold text-emerald-900 ml-2 shrink-0">
+                        <span className="font-mono font-bold text-[#173B27] ml-2 shrink-0">
                           {formatNaira(item.price)}
                         </span>
                       </div>
@@ -251,10 +251,10 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
       {selectedRestId && activeRestaurant && !showReviewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col border border-stone-200 shadow-2xl overflow-hidden">
-            <div className="p-4 bg-emerald-800 text-stone-50 flex items-center justify-between">
+            <div className="p-4 bg-[#173B27] text-stone-50 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-base">{activeRestaurant.name}</h3>
-                <p className="text-xs text-emerald-200">{activeRestaurant.cuisine} • {activeRestaurant.area}</p>
+                <p className="text-xs text-stone-200">{activeRestaurant.cuisine} • {activeRestaurant.area}</p>
               </div>
               <button
                 onClick={() => setSelectedRestId(null)}
@@ -332,7 +332,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                       <Star
                         className={`w-7 h-7 ${
                           star <= reviewRating
-                            ? 'fill-amber-400 text-amber-500'
+                            ? 'fill-[#B8863B] text-[#B8863B]'
                             : 'text-stone-300'
                         }`}
                       />
@@ -353,7 +353,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="How was the suya spice, catfish freshness, portion size, and waiting time?"
-                  className="w-full p-3 rounded-xl border border-stone-300 text-xs text-stone-900 outline-none focus:border-emerald-700"
+                  className="w-full p-3 rounded-xl border border-stone-300 text-xs text-stone-900 outline-none focus:border-[#173B27]"
                   required
                 />
               </div>
@@ -368,7 +368,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-stone-50 font-bold text-xs shadow-md"
+                  className="flex-1 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md"
                 >
                   Submit Dining Review
                 </button>

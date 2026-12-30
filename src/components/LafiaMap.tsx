@@ -197,14 +197,14 @@ export const LafiaMap: React.FC<LafiaMapProps> = ({
                 onClick={() => onSelectHotel(hotel.id)}
                 className={`group flex items-center gap-1.5 px-2.5 py-1.5 rounded-full shadow-lg border text-xs font-bold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-800 text-stone-50 border-emerald-400 scale-110 ring-4 ring-emerald-500/30'
-                    : 'bg-stone-50 text-emerald-950 border-stone-300 hover:bg-emerald-50 hover:border-emerald-600'
+                    ? 'bg-[#173B27] text-stone-50 border-[#B8863B] scale-110 ring-4 ring-[#B8863B]/25'
+                    : 'bg-stone-50 text-[#173B27] border-stone-300 hover:bg-[#F9F7F1] hover:border-[#173B27]'
                 }`}
                 aria-label={`View ${hotel.name} at ${formatNaira(minPrice)} per night`}
               >
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    isSelected ? 'bg-amber-400 animate-pulse' : 'bg-emerald-600'
+                    isSelected ? 'bg-[#B8863B] animate-pulse' : 'bg-[#173B27]'
                   }`}
                 />
                 <span>{formatNaira(minPrice)}</span>
@@ -234,8 +234,8 @@ export const LafiaMap: React.FC<LafiaMapProps> = ({
               <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-semibold mb-0.5">
                 <span className="truncate">{activeHotel.area}</span>
                 <span>•</span>
-                <span className="flex items-center text-amber-600">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 mr-0.5" />
+                <span className="flex items-center text-[#9A6E2A]">
+                  <Star className="w-3.5 h-3.5 fill-[#B8863B] text-[#B8863B] mr-0.5" />
                   {activeHotel.rating}
                 </span>
               </div>
@@ -246,13 +246,13 @@ export const LafiaMap: React.FC<LafiaMapProps> = ({
                 {activeHotel.location.landmark}
               </p>
               <div className="flex items-center justify-between mt-2">
-                <span className="text-xs font-bold text-emerald-900">
+                <span className="text-xs font-bold text-[#173B27]">
                   From {formatNaira(Math.min(...activeHotel.rooms.map((r) => r.pricePerNight)))}
                   <span className="font-normal text-stone-500">/nt</span>
                 </span>
                 <button
                   onClick={() => onViewHotelDetails(activeHotel)}
-                  className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-800 text-stone-50 hover:bg-emerald-700 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#173B27] text-stone-50 hover:bg-[#1f4e34] transition-colors cursor-pointer"
                 >
                   <span>Select</span>
                   <ArrowRight className="w-3 h-3" />

@@ -60,7 +60,7 @@ export function canUserUseHoldFee(noShowCount: number): {
 }
 
 /**
- * Evaluates cancellation refund according to Palmnest policy:
+ * Evaluates cancellation refund according to Palmnests policy:
  * - Free cancellation up to 24 hours before check-in (100% refund).
  * - Inside 24-hour window: Partial refund (70% of amount paid).
  * - Hold fees are strictly non-refundable.

@@ -27,14 +27,14 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
     <div className="fixed inset-0 z-50 flex justify-end bg-stone-950/50 backdrop-blur-xs animate-in fade-in">
       <div className="relative w-full max-w-sm h-full bg-stone-50 border-l border-stone-200 shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="p-4 bg-emerald-800 text-stone-50 flex items-center justify-between shrink-0">
+        <div className="p-4 bg-[#173B27] text-stone-50 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-amber-300" />
+            <Bell className="w-5 h-5 text-[#E3BA73]" />
             <h3 className="font-bold text-sm">Notifications & SMS Alerts</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-emerald-200 hover:text-white"
+            className="p-1 rounded-full text-stone-200 hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>

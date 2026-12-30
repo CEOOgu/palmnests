@@ -248,7 +248,7 @@ export const PanoramaViewer: React.FC<PanoramaViewerProps> = ({
           <button
             onClick={handleStartLoading}
             disabled={isLoading}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-emerald-700 hover:bg-emerald-600 text-stone-50 shadow-lg active:scale-95 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 shadow-lg active:scale-95 transition-all cursor-pointer"
           >
             {isLoading ? (
               <>

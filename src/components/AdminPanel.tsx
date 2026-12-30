@@ -62,18 +62,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   const handleSaveCommission = () => {
     onUpdateCommissionRate(rateSlider);
-    alert(`Palmnest platform commission rate updated to ${(rateSlider * 100).toFixed(1)}%!`);
+    alert(`Palmnests platform commission rate updated to ${(rateSlider * 100).toFixed(1)}%!`);
   };
 
   return (
     <div className="max-w-5xl mx-auto pb-24 md:pb-12 animate-in fade-in">
       {/* Header */}
       <div className="mb-6">
-        <span className="text-xs uppercase tracking-wider font-extrabold text-stone-900 bg-amber-400 px-3 py-1 rounded-full border border-amber-500 shadow-sm">
+        <span className="text-xs uppercase tracking-wider font-extrabold text-white bg-[#B8863B] px-3 py-1 rounded-full shadow-xs">
           Platform Governance
         </span>
         <h1 className="text-2xl sm:text-3xl font-black text-stone-900 font-serif mt-2">
-          Palmnest Lafia HQ Administration
+          Palmnests Lafia HQ Administration
         </h1>
         <p className="text-xs sm:text-sm text-stone-600">
           Operator control room for listing approvals, commission rates, fraud protection, and dispute refunds.
@@ -90,17 +90,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <span className="text-[10px] text-stone-500">{bookings.length} reservations</span>
         </div>
 
-        <div className="bg-emerald-900 text-stone-50 p-4 rounded-3xl border border-emerald-950 shadow-sm">
-          <span className="text-xs text-emerald-200 block">Palmnest Commission Earned</span>
-          <p className="text-xl font-black text-amber-300 font-mono mt-0.5">
+        <div className="bg-[#173B27] text-stone-50 p-4 rounded-3xl border border-[#173B27] shadow-sm">
+          <span className="text-xs text-stone-200 block">Palmnests Commission Earned</span>
+          <p className="text-xl font-black text-[#E3BA73] font-mono mt-0.5">
             {formatNaira(platformRevenue)}
           </p>
-          <span className="text-[10px] text-emerald-300">{(settings.commissionRate * 100).toFixed(0)}% Platform Cut</span>
+          <span className="text-[10px] text-stone-300">{(settings.commissionRate * 100).toFixed(0)}% Platform Cut</span>
         </div>
 
         <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-sm">
           <span className="text-xs text-stone-500 block">Pending Listings</span>
-          <p className="text-xl font-black text-amber-600 mt-0.5">
+          <p className="text-xl font-black text-[#B8863B] mt-0.5">
             {pendingHotels.length + pendingRestaurants.length}
           </p>
           <span className="text-[10px] text-stone-500">Require inspection</span>
@@ -121,8 +121,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('settings')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'settings'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Commission Rate & Rules
@@ -131,8 +131,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('approvals')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'approvals'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           Approvals Queue ({pendingHotels.length + pendingRestaurants.length})
@@ -141,8 +141,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('bookings')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'bookings'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           All Bookings & Refunds ({bookings.length})
@@ -151,8 +151,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onClick={() => setActiveTab('users')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === 'users'
-              ? 'bg-emerald-800 text-white shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
+              ? 'bg-[#173B27] text-white shadow-sm'
+              : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
           User Accounts & Bans ({users.length})
@@ -164,7 +164,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-6">
           <div className="max-w-xl">
             <div className="flex items-center gap-2 mb-2">
-              <Sliders className="w-5 h-5 text-emerald-800" />
+              <Sliders className="w-5 h-5 text-[#173B27]" />
               <h2 className="text-lg font-bold text-stone-900">
                 Platform Take-Rate (Commission)
               </h2>
@@ -176,7 +176,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="bg-stone-50 p-6 rounded-2xl border border-stone-200 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-stone-700">Commission Rate</span>
-                <span className="text-2xl font-black font-mono text-emerald-800">
+                <span className="text-2xl font-black font-mono text-[#173B27]">
                   {(rateSlider * 100).toFixed(1)}%
                 </span>
               </div>
@@ -188,7 +188,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 step="0.005"
                 value={rateSlider}
                 onChange={(e) => setRateSlider(parseFloat(e.target.value))}
-                className="w-full accent-emerald-800 cursor-pointer"
+                className="w-full accent-[#173B27] cursor-pointer"
               />
 
               <div className="flex justify-between text-[11px] text-stone-500 font-semibold">
@@ -201,8 +201,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="pt-3 border-t border-stone-200 text-xs text-stone-600 space-y-1">
                 <p className="font-semibold text-stone-800">Payout Example (₦50,000 Reservation):</p>
                 <div className="flex justify-between">
-                  <span>Palmnest Revenue:</span>
-                  <span className="font-bold text-emerald-800 font-mono">
+                  <span>Palmnests Revenue:</span>
+                  <span className="font-bold text-[#173B27] font-mono">
                     {formatNaira(50000 * rateSlider)}
                   </span>
                 </div>
@@ -216,7 +216,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <button
                 onClick={handleSaveCommission}
-                className="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer mt-2"
+                className="w-full py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-white font-bold text-xs shadow-md transition-all cursor-pointer mt-2"
               >
                 Apply & Save Commission Rate
               </button>
@@ -259,7 +259,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </button>
                     <button
                       onClick={() => onApproveHotel(h.id)}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm"
+                      className="px-3 py-1.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-white font-bold text-xs shadow-sm"
                     >
                       Approve Hotel
                     </button>

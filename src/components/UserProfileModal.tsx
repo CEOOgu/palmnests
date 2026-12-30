@@ -60,24 +60,24 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm animate-in fade-in overflow-y-auto">
       <div className="relative w-full max-w-lg bg-stone-50 rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="bg-emerald-800 text-stone-50 p-5 flex items-center justify-between shrink-0">
+        <div className="bg-[#173B27] text-stone-50 p-5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400 text-stone-900 font-bold flex items-center justify-center text-lg shadow">
+            <div className="w-12 h-12 rounded-2xl bg-[#B8863B] text-white font-bold flex items-center justify-center text-lg shadow">
               {currentUser.name.charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="font-bold text-base">{currentUser.name}</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900 font-extrabold uppercase tracking-wider text-emerald-200 border border-emerald-600/40">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 font-extrabold uppercase tracking-wider text-stone-200 border border-white/15">
                   {currentUser.role}
                 </span>
               </div>
-              <p className="text-xs text-emerald-200">{currentUser.email}</p>
+              <p className="text-xs text-stone-300">{currentUser.email}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-emerald-200 hover:text-white"
+            className="p-1 rounded-full text-stone-200 hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -89,8 +89,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             onClick={() => setActiveTab('history')}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               activeTab === 'history'
-                ? 'bg-emerald-800 text-stone-50 shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[#173B27] text-stone-50 shadow-sm'
+                : 'text-stone-600 hover:text-[#173B27]'
             }`}
           >
             My Bookings ({userBookings.length})
@@ -99,8 +99,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             onClick={() => setActiveTab('profile')}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               activeTab === 'profile'
-                ? 'bg-emerald-800 text-stone-50 shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[#173B27] text-stone-50 shadow-sm'
+                : 'text-stone-600 hover:text-[#173B27]'
             }`}
           >
             Profile & Trust
@@ -109,8 +109,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             onClick={() => setActiveTab('switch_role')}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               activeTab === 'switch_role'
-                ? 'bg-amber-500 text-stone-950 shadow-sm'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[#B8863B] text-white shadow-sm'
+                : 'text-stone-600 hover:text-[#173B27]'
             }`}
           >
             Switch Role / Persona
@@ -250,7 +250,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   <ShieldCheck className="w-5 h-5 text-emerald-600" />
                 )}
                 <h4 className="font-bold text-sm">
-                  Palmnest Guest Trust Level: {currentUser.noShowCount >= 3 ? 'Restricted' : 'High Trust'}
+                  Palmnests Guest Trust Level: {currentUser.noShowCount >= 3 ? 'Restricted' : 'High Trust'}
                 </h4>
               </div>
 
@@ -278,7 +278,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         {activeTab === 'switch_role' && (
           <div className="p-5 overflow-y-auto space-y-3 flex-1 text-xs">
             <p className="text-stone-600">
-              Quickly switch between accounts to test the entire Palmnest Lafia ecosystem:
+              Quickly switch between accounts to test the entire Palmnests Lafia ecosystem:
             </p>
 
             {allUsers.map((user) => {
