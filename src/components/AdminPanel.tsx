@@ -73,7 +73,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           Platform Governance
         </span>
         <h1 className="text-2xl sm:text-3xl font-black text-stone-900 font-serif mt-2">
-          Palmnests Lafia HQ Administration
+          Palmnests HQ Administration
         </h1>
         <p className="text-xs sm:text-sm text-stone-600">
           Operator control room for listing approvals, commission rates, fraud protection, and dispute refunds.
@@ -235,7 +235,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           {pendingHotels.length === 0 && pendingRestaurants.length === 0 ? (
             <div className="p-8 text-center text-xs text-stone-500 bg-stone-50 rounded-2xl border border-dashed border-stone-300">
               <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-              <p className="font-bold text-stone-700">All Lafia Properties Approved</p>
+              <p className="font-bold text-stone-700">All Partner Properties Approved</p>
               <p className="mt-0.5">No pending hotel or restaurant listings in the queue.</p>
             </div>
           ) : (

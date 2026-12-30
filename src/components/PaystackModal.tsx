@@ -53,7 +53,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
   const virtualAccount = {
     bankName: 'Wema Bank (Palmnests Paystack Checkout)',
     accountNumber: '0289418294',
-    accountName: 'PALMNESTS / LAFIA RESERVATION',
+    accountName: 'PALMNESTS / HOTEL RESERVATION',
   };
 
   useEffect(() => {
@@ -150,7 +150,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
         {/* Transaction Summary Header */}
         <div className="bg-stone-100 border-b border-stone-200 px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="text-xs text-stone-500 font-medium">Paying to Palmnests Lafia</p>
+            <p className="text-xs text-stone-500 font-medium">Paying to Palmnests</p>
             <p className="text-xs text-stone-700 truncate max-w-[200px] font-semibold">
               {hotelName}
             </p>
@@ -473,7 +473,7 @@ export const PaystackModal: React.FC<PaystackModalProps> = ({
         {/* Footer */}
         <div className="bg-stone-100 border-t border-stone-200 px-6 py-2.5 flex items-center justify-between text-[11px] text-stone-500">
           <span>Booking Ref: {bookingCode}</span>
-          <span className="font-medium">Palmnests Lafia Hub</span>
+          <span className="font-medium">Palmnests Verified Checkout</span>
         </div>
       </div>
     </div>

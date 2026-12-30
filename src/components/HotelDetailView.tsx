@@ -109,7 +109,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
           <span>Back to Hotels</span>
         </button>
         <span className="text-xs text-stone-500 font-semibold">
-          Lafia, Nasarawa State
+          Verified Property
         </span>
       </div>
 
@@ -359,7 +359,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
 
           <div>
             <h4 className="font-bold text-sm text-stone-900 mb-3">
-              Essential Hotel Amenities (Lafia Standards)
+              Essential Hotel Amenities
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3">
@@ -487,7 +487,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                 </div>
               </div>
               <p className="text-xs text-stone-700">
-                "The power did not blink once throughout my 3-day conference in Lafia. The AC was ice cold, and the 360 preview on Palmnests showed me exactly what the room looked like before I arrived."
+                "The power did not blink once throughout my 3-day business conference. The AC was ice cold, and the 360 preview on Palmnests showed me exactly what the room looked like before I arrived."
               </p>
               <div className="flex gap-1.5 flex-wrap">
                 <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
@@ -513,7 +513,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                 </div>
               </div>
               <p className="text-xs text-stone-700">
-                "Used the 1-hour secure hold option while traveling from Akwanga. Reached Lafia in 45 mins, gave front desk my booking code, and got my key instantly. Very seamless."
+                "Used the 1-hour secure hold option while traveling into town. Arrived in 45 mins, gave front desk my booking code, and got my key instantly. Very seamless."
               </p>
               <div className="flex gap-1.5 flex-wrap">
                 <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
@@ -536,7 +536,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               Rate Your Stay at {hotel.name}
             </h3>
             <p className="text-xs text-stone-500 mb-4">
-              Your feedback helps future guests visiting Lafia.
+              Your feedback helps future guests choose with confidence.
             </p>
 
             <form onSubmit={handleReviewSubmit} className="space-y-4">

@@ -119,7 +119,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             Owner Operations Dashboard
           </h1>
           <p className="text-xs text-stone-600">
-            Managing properties in Lafia, check-in arrivals, and revenue payouts.
+            Managing your properties, check-in arrivals, and revenue payouts.
           </p>
         </div>
 
@@ -365,7 +365,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
               <div className="flex items-center justify-between mb-4 border-b border-stone-100 pb-3">
                 <div>
                   <h3 className="font-bold text-base text-stone-900">{hotel.name}</h3>
-                  <p className="text-xs text-stone-500">{hotel.area}, Lafia</p>
+                  <p className="text-xs text-stone-500">{hotel.area}</p>
                 </div>
                 <button
                   onClick={() => {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Hotel, LafiaArea } from '../types';
 import { formatNaira } from '../utils/bookingRules';
 import { LafiaMap } from './LafiaMap';
+import palmnestsLogo from '../../palmnests-logo.png';
 import {
   Search,
   Filter,
@@ -86,8 +87,9 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
         const q = searchQuery.toLowerCase();
         const matchName = hotel.name.toLowerCase().includes(q);
         const matchArea = hotel.area.toLowerCase().includes(q);
+        const matchAddress = hotel.address.toLowerCase().includes(q);
         const matchLandmark = hotel.location.landmark.toLowerCase().includes(q);
-        if (!matchName && !matchArea && !matchLandmark) return false;
+        if (!matchName && !matchArea && !matchAddress && !matchLandmark) return false;
       }
 
       // Min rating
@@ -136,7 +138,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
         <div className="relative z-10 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2 mb-2.5">
             <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#B8863B] text-white shadow-xs">
-              Lafia, Nasarawa State
+              Verified 360° Stays
             </span>
             <span className="text-xs text-stone-200 font-semibold flex items-center gap-1">
               <Zap className="w-3.5 h-3.5 text-[#D8AD64]" />
@@ -144,19 +146,21 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif text-white">
-            Find & Tour Hotel Rooms in Lafia
+            Find & Tour Luxury Hotel Rooms
           </h1>
           <p className="text-xs sm:text-sm text-stone-200/95 mt-2 leading-relaxed">
             Preview air-conditioned suites with 360° panoramic virtual tours, lock rooms for 10 minutes, and pay securely via Paystack or with a 1-hour pay-at-hotel hold fee.
           </p>
         </div>
 
-        {/* Decorative palm leaf illustration opacity */}
-        <div className="absolute right-0 bottom-0 opacity-12 pointer-events-none translate-x-10 translate-y-10">
-          <svg className="w-80 h-80 text-white fill-current" viewBox="0 0 24 24">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-          </svg>
-        </div>
+        {/* Subtle luxury Palmnests logo watermark */}
+        <img
+          src={palmnestsLogo}
+          alt=""
+          aria-hidden="true"
+          className="absolute -right-6 -bottom-6 w-56 sm:w-72 opacity-15 brightness-0 invert pointer-events-none select-none"
+          referrerPolicy="no-referrer"
+        />
       </div>
 
       {/* Primary Search & Discovery Bar */}
@@ -165,15 +169,15 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
           {/* Keyword Search */}
           <div className="sm:col-span-5 relative">
             <label className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">
-              Search Lafia Hotels
+              Search Hotels & Cities
             </label>
             <div className="relative">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Hotel name, landmark, or street..."
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold bg-stone-50 text-stone-900 outline-none focus:border-emerald-700"
+                placeholder="City, hotel name, or landmark..."
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold bg-stone-50 text-stone-900 outline-none focus:border-[#173B27]"
               />
               <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
             </div>
@@ -182,22 +186,22 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
           {/* Area Selector */}
           <div className="sm:col-span-4">
             <label className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">
-              District / Area
+              Location / City
             </label>
             <div className="relative">
               <select
                 value={searchArea}
                 onChange={(e) => setSearchArea(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold bg-stone-50 text-stone-900 outline-none focus:border-emerald-700 appearance-none"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold bg-stone-50 text-stone-900 outline-none focus:border-[#173B27] appearance-none"
               >
-                <option value="all">All Lafia Areas ({hotels.length} hotels)</option>
+                <option value="all">All Locations</option>
                 {lafiaAreas.map((area) => (
                   <option key={area} value={area}>
                     {area}
                   </option>
                 ))}
               </select>
-              <MapPin className="w-4 h-4 text-emerald-700 absolute left-3 top-3" />
+              <MapPin className="w-4 h-4 text-[#173B27] absolute left-3 top-3" />
             </div>
           </div>
 
@@ -297,7 +301,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   <option value="rating">Highest Guest Rating</option>
                   <option value="price_asc">Price: Lowest to Highest</option>
                   <option value="price_desc">Price: Highest to Lowest</option>
-                  <option value="distance">Distance from Lafia Center</option>
+                  <option value="distance">Distance from City Center</option>
                 </select>
               </div>
             </div>
@@ -305,7 +309,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
             {/* Essential Amenities Filter (Requirement 2) */}
             <div>
               <span className="block text-xs font-bold text-stone-900 mb-2">
-                Essential Amenities (Lafia Requirements)
+                Essential Amenities
               </span>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -400,14 +404,14 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
       {/* Results Header */}
       <div className="flex items-center justify-between mb-4 px-1">
         <span className="text-xs text-stone-600 font-bold">
-          Found {filteredHotels.length} verified hotel{filteredHotels.length === 1 ? '' : 's'} in Lafia
+          Found {filteredHotels.length} verified hotel{filteredHotels.length === 1 ? '' : 's'}
         </span>
         <span className="text-[11px] text-stone-500">
           Showing best rates in NGN (₦)
         </span>
       </div>
 
-      {/* VIEW MODE 1: INTERACTIVE LAFIA MAP VIEW */}
+      {/* VIEW MODE 1: INTERACTIVE MAP VIEW */}
       {viewMode === 'map' ? (
         <div className="mb-6">
           <LafiaMap
@@ -457,7 +461,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   <div className="absolute bottom-3 inset-x-3 text-white flex items-end justify-between">
                     <span className="text-xs text-stone-200 flex items-center gap-1 drop-shadow">
                       <MapPin className="w-3.5 h-3.5 text-[#D8AD64]" />
-                      <span>{hotel.location.distanceFromCenterKm} km from Lafia Center</span>
+                      <span>{hotel.location.distanceFromCenterKm} km from City Center</span>
                     </span>
                     <div className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-white text-stone-900 shadow">
                       <Star className="w-3.5 h-3.5 fill-[#B8863B] text-[#B8863B]" />

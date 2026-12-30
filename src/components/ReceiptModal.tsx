@@ -38,7 +38,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ booking, onClose }) 
                 Palmnests
               </span>
               <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full border border-white/15 text-stone-200">
-                Lafia Official Receipt
+                Official Receipt
               </span>
             </div>
             <button
@@ -84,7 +84,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ booking, onClose }) 
                 <Building className="w-3.5 h-3.5 text-emerald-700" />
                 <span>{booking.roomName}</span>
                 <span>•</span>
-                <span className="text-emerald-800 font-medium">{booking.hotelArea}, Lafia</span>
+                <span className="text-[#173B27] font-medium">{booking.hotelArea}</span>
               </p>
             </div>
             <div className="w-14 h-14 bg-stone-100 rounded-xl border border-stone-300 flex items-center justify-center p-1 text-emerald-900">

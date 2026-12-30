@@ -41,7 +41,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
         setIsSubmitting(false);
         const newUser: User = {
           id: `user-${Date.now()}`,
-          name: fullName || 'Lafia Traveler',
+          name: fullName || 'Palmnests Traveler',
           email: email || `${phone.replace(/\s+/g, '')}@palmnests.ng`,
           phone: phone,
           role: 'guest',
@@ -105,7 +105,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
               {isSignUp ? 'Create Your Account' : 'Welcome to Palmnests'}
             </h3>
             <p className="text-xs text-stone-300 mt-0.5">
-              Book hotel rooms and view 360° virtual tours in Lafia
+              Book hotel rooms and view 360° virtual tours
             </p>
           </div>
           <button

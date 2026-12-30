@@ -51,43 +51,43 @@ import {
 export default function App() {
   // Persistent state backed by localStorage
   const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('palmnests_users');
+    const saved = localStorage.getItem('palmnests_v2_users');
     return saved ? JSON.parse(saved) : INITIAL_USERS;
   });
 
   const [currentUser, setCurrentUser] = useState<User>(() => {
-    const savedId = localStorage.getItem('palmnests_current_user_id');
+    const savedId = localStorage.getItem('palmnests_v2_current_user_id');
     const matched = users.find((u) => u.id === savedId);
     return matched || users[0];
   });
 
   const [hotels, setHotels] = useState<Hotel[]>(() => {
-    const saved = localStorage.getItem('palmnests_hotels');
+    const saved = localStorage.getItem('palmnests_v2_hotels');
     return saved ? JSON.parse(saved) : INITIAL_HOTELS;
   });
 
   const [restaurants, setRestaurants] = useState<Restaurant[]>(() => {
-    const saved = localStorage.getItem('palmnests_restaurants');
+    const saved = localStorage.getItem('palmnests_v2_restaurants');
     return saved ? JSON.parse(saved) : INITIAL_RESTAURANTS;
   });
 
   const [bookings, setBookings] = useState<Booking[]>(() => {
-    const saved = localStorage.getItem('palmnests_bookings');
+    const saved = localStorage.getItem('palmnests_v2_bookings');
     return saved ? JSON.parse(saved) : INITIAL_BOOKINGS;
   });
 
   const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
-    const saved = localStorage.getItem('palmnests_notifications');
+    const saved = localStorage.getItem('palmnests_v2_notifications');
     return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
   });
 
   const [settings, setSettings] = useState<SystemSettings>(() => {
-    const saved = localStorage.getItem('palmnests_settings');
+    const saved = localStorage.getItem('palmnests_v2_settings');
     return saved ? JSON.parse(saved) : INITIAL_SYSTEM_SETTINGS;
   });
 
   const [lowDataMode, setLowDataMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('palmnests_low_data');
+    const saved = localStorage.getItem('palmnests_v2_low_data');
     return saved === 'true';
   });
 
@@ -103,35 +103,35 @@ export default function App() {
 
   // Sync to LocalStorage
   useEffect(() => {
-    localStorage.setItem('palmnests_users', JSON.stringify(users));
+    localStorage.setItem('palmnests_v2_users', JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_current_user_id', currentUser.id);
+    localStorage.setItem('palmnests_v2_current_user_id', currentUser.id);
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_hotels', JSON.stringify(hotels));
+    localStorage.setItem('palmnests_v2_hotels', JSON.stringify(hotels));
   }, [hotels]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_restaurants', JSON.stringify(restaurants));
+    localStorage.setItem('palmnests_v2_restaurants', JSON.stringify(restaurants));
   }, [restaurants]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_bookings', JSON.stringify(bookings));
+    localStorage.setItem('palmnests_v2_bookings', JSON.stringify(bookings));
   }, [bookings]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_notifications', JSON.stringify(notifications));
+    localStorage.setItem('palmnests_v2_notifications', JSON.stringify(notifications));
   }, [notifications]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_settings', JSON.stringify(settings));
+    localStorage.setItem('palmnests_v2_settings', JSON.stringify(settings));
   }, [settings]);
 
   useEffect(() => {
-    localStorage.setItem('palmnests_low_data', String(lowDataMode));
+    localStorage.setItem('palmnests_v2_low_data', String(lowDataMode));
   }, [lowDataMode]);
 
   // Notifications helper
@@ -175,7 +175,7 @@ export default function App() {
     if (!matched) {
       return {
         success: false,
-        message: `Booking code "${cleanCode}" was not found in Lafia reservations.`,
+        message: `Booking code "${cleanCode}" was not found in Palmnests reservations.`,
       };
     }
 
@@ -282,7 +282,7 @@ export default function App() {
     setHotels((prev) =>
       prev.map((h) => (h.id === hotelId ? { ...h, status: 'approved' } : h))
     );
-    alert('Hotel approved and published to Lafia discovery listing!');
+    alert('Hotel approved and published to the discovery listing!');
   };
 
   const handleRejectHotel = (hotelId: string) => {
@@ -323,26 +323,23 @@ export default function App() {
     <div className="min-h-screen bg-[#F9F7F1] text-stone-900 font-sans selection:bg-[#173B27]/15">
       {/* Top Application Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-[#173B27] border-b border-stone-200/90 shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          {/* Logo & Destination */}
+        <div className="max-w-6xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between gap-3">
+          {/* Logo */}
           <button
             type="button"
             onClick={() => {
               setActiveTab('hotels');
               setSelectedHotel(null);
             }}
-            className="flex items-center gap-2.5 cursor-pointer select-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#173B27]/40 rounded-xl"
+            className="flex items-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#173B27]/40 rounded-xl shrink-0"
             aria-label="Palmnests Home"
           >
             <img
               src={palmnestsLogo}
               alt="Palmnests"
-              className="h-9 sm:h-10 w-auto object-contain"
+              className="h-14 sm:h-16 w-auto object-contain scale-110 origin-left"
               referrerPolicy="no-referrer"
             />
-            <span className="text-[10px] font-extrabold bg-[#B8863B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-              Lafia
-            </span>
           </button>
 
           {/* Desktop Navigation Links */}
@@ -494,7 +491,7 @@ export default function App() {
                 createdAt: new Date().toISOString(),
               };
               setHotels((prev) => [newHotel, ...prev]);
-              alert('Hotel listing submitted! It will appear in Lafia search once approved by admin.');
+              alert('Hotel listing submitted! It will appear in search once approved by admin.');
             }}
             onAddRoom={handleAddRoom}
             onVerifyCheckInCode={handleVerifyCheckInCode}

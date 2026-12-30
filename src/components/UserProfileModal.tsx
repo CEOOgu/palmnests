@@ -124,7 +124,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <div className="text-center py-12 text-xs text-stone-500">
                 <Building className="w-10 h-10 mx-auto text-stone-300 mb-2" />
                 <p className="font-bold text-stone-700">No Reservations Yet</p>
-                <p className="mt-0.5">Explore hotels in Lafia to book your first room.</p>
+                <p className="mt-0.5">Explore verified hotels to book your first room.</p>
               </div>
             ) : (
               userBookings.map((b) => {
@@ -255,7 +255,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               </div>
 
               <p className="text-stone-700 leading-relaxed">
-                Recorded No-Shows in Lafia: <b>{currentUser.noShowCount}</b>
+                Recorded No-Shows: <b>{currentUser.noShowCount}</b>
               </p>
 
               {currentUser.noShowCount >= 3 ? (
@@ -278,7 +278,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         {activeTab === 'switch_role' && (
           <div className="p-5 overflow-y-auto space-y-3 flex-1 text-xs">
             <p className="text-stone-600">
-              Quickly switch between accounts to test the entire Palmnests Lafia ecosystem:
+              Quickly switch between accounts to test the entire Palmnests ecosystem:
             </p>
 
             {allUsers.map((user) => {

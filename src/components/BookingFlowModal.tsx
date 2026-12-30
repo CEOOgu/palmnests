@@ -124,7 +124,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
   const handlePaymentSuccess = (paymentRef: string, method: string) => {
     setShowPaystackModal(false);
 
-    // Generate authentic Palmnests Lafia booking code
+    // Generate authentic Palmnests booking code
     const randomCode = Math.floor(1000 + Math.random() * 9000);
     const bookingCode = `PLM-LAF-${randomCode}`;
     const now = new Date();
@@ -233,7 +233,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
                 Reservation Successful
               </span>
               <h3 className="text-2xl font-black text-stone-900 font-serif mt-1">
-                You're Heading to Lafia!
+                Your Stay Is Confirmed!
               </h3>
               <p className="text-xs text-stone-600 max-w-sm mx-auto mt-1">
                 Your reservation at <b>{hotel.name}</b> is secured. We sent an instant SMS and email confirmation.
@@ -459,7 +459,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
               <div className="text-[11px] text-stone-600 space-y-1 leading-relaxed">
                 <p className="font-bold text-stone-900 flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#173B27]" />
-                  <span>Palmnests Lafia Cancellation & Refund Policy</span>
+                  <span>Palmnests Cancellation & Refund Policy</span>
                 </p>
                 <p>
                   • <b>Free cancellation:</b> 100% full refund up to 24 hours prior to check-in.

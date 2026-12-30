@@ -66,7 +66,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
       userName: currentUser.name,
       rating: reviewRating,
       comment: reviewComment,
-      tags: ['Lafia Foodie', 'Fresh Food'],
+      tags: ['Verified Diner', 'Fresh Food'],
       verifiedStay: false,
     });
     setReviewComment('');
@@ -79,13 +79,13 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
       {/* Hero Header */}
       <div className="mb-6">
         <span className="text-xs uppercase tracking-wider font-extrabold text-white bg-[#B8863B] px-3 py-1 rounded-full shadow-xs">
-          Lafia Dining & Street Food Guide
+          Dining & Culinary Guide
         </span>
         <h1 className="text-2xl sm:text-3xl font-black text-stone-900 font-serif mt-2">
-          Eat Like a Royal in Lafia
+          Curated Dining & Local Flavors
         </h1>
         <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-xl">
-          From famous roadside wood-fired suya along Shendam Road to fresh catfish pepper soup in Bukan Sidi and continental hotel buffets.
+          Discover top-rated restaurants, wood-fired suya grills, fresh catfish pepper soup, and continental hotel dining across our destinations.
         </p>
       </div>
 
@@ -167,7 +167,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
                   <h3 className="font-bold text-lg text-white font-serif">{rest.name}</h3>
                   <p className="text-xs text-stone-300 flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-[#D8AD64]" />
-                    <span>{rest.area}, Lafia</span>
+                    <span>{rest.area}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#B8863B] text-white shadow-xs">
@@ -313,7 +313,7 @@ export const RestaurantsView: React.FC<RestaurantsViewProps> = ({
               Review {activeRestaurant.name}
             </h3>
             <p className="text-xs text-stone-500 mb-4">
-              Share your dining experience in Lafia with fellow foodies.
+              Share your dining experience with fellow travelers.
             </p>
 
             <form onSubmit={handleRestaurantReview} className="space-y-4">

@@ -161,18 +161,18 @@ export const LafiaMap: React.FC<LafiaMapProps> = ({
         <text x="160" y="165" fill="#7a6750" fontSize="12" fontWeight="700">
           BUKAN SIDI
         </text>
-        <text x="540" y="380" fill="#2d6a4f" fontSize="14" fontWeight="800">
-          LAFIA GRA (GOVT HOUSE)
+        <text x="540" y="380" fill="#173B27" fontSize="14" fontWeight="800">
+          GRA (GOVERNMENT DISTRICT)
         </text>
         <text x="460" y="620" fill="#7a6750" fontSize="13" fontWeight="700">
           MAKURDI BYPASS ➔
         </text>
 
         {/* District Badges */}
-        <circle cx="520" cy="320" r="14" fill="#1b4332" opacity="0.2" />
-        <circle cx="520" cy="320" r="6" fill="#1b4332" />
-        <text x="532" y="324" fill="#1b4332" fontSize="11" fontWeight="700">
-          Lafia Central Roundabout
+        <circle cx="520" cy="320" r="14" fill="#173B27" opacity="0.2" />
+        <circle cx="520" cy="320" r="6" fill="#173B27" />
+        <text x="532" y="324" fill="#173B27" fontSize="11" fontWeight="700">
+          City Central Roundabout
         </text>
       </svg>
 
@@ -215,9 +215,9 @@ export const LafiaMap: React.FC<LafiaMapProps> = ({
       </div>
 
       {/* Map Controls */}
-      <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-stone-200 shadow-sm flex items-center gap-2 text-xs font-semibold text-emerald-950">
-        <Navigation className="w-4 h-4 text-emerald-700" />
-        <span>Lafia City Map Guide</span>
+      <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-stone-200 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#173B27]">
+        <Navigation className="w-4 h-4 text-[#173B27]" />
+        <span>Interactive Map Guide</span>
       </div>
 
       {/* Selected Hotel Quick Preview Card (Floating at bottom) */}
