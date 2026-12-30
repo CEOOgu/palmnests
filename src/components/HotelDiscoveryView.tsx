@@ -158,7 +158,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
           src={palmnestsLogo}
           alt=""
           aria-hidden="true"
-          className="absolute -right-6 -bottom-6 w-56 sm:w-72 opacity-15 brightness-0 invert pointer-events-none select-none"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 sm:w-64 opacity-10 brightness-0 invert pointer-events-none select-none"
           referrerPolicy="no-referrer"
         />
       </div>

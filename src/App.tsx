@@ -337,7 +337,7 @@ export default function App() {
             <img
               src={palmnestsLogo}
               alt="Palmnests"
-              className="h-14 sm:h-16 w-auto object-contain scale-110 origin-left"
+              className="h-14 sm:h-16 w-auto object-contain"
               referrerPolicy="no-referrer"
             />
           </button>
