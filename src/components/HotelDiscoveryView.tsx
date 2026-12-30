@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { Hotel, LafiaArea } from '../types';
-import { formatNaira } from '../utils/bookingRules';
+import { Hotel, LocationArea } from '../types';
+import { formatNaira, sortSponsoredFirst } from '../utils/bookingRules';
 import { LafiaMap } from './LafiaMap';
 import palmnestsLogo from '../../palmnests-logo.png';
 import {
   Search,
-  Filter,
   MapPin,
-  Calendar,
-  Users,
   Star,
   Zap,
   ShieldCheck,
@@ -19,36 +16,36 @@ import {
   Map,
   List,
   Eye,
-  Check,
   ArrowRight,
   Sparkles,
   Droplets,
+  Crown,
 } from 'lucide-react';
 
 interface HotelDiscoveryViewProps {
   hotels: Hotel[];
   lowDataMode: boolean;
+  heroHeadline: string;
+  heroSubheadline: string;
   onSelectHotel: (hotel: Hotel) => void;
 }
 
 export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
   hotels,
   lowDataMode,
+  heroHeadline,
+  heroSubheadline,
   onSelectHotel,
 }) => {
-  // Search parameters
   const [searchArea, setSearchArea] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [guestsCount, setGuestsCount] = useState<number>(1);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [sortBy, setSortBy] = useState<'price_asc' | 'price_desc' | 'rating' | 'distance'>('rating');
 
-  // Filter sheet drawer state
   const [showFilterDrawer, setShowFilterDrawer] = useState<boolean>(false);
   const [priceMax, setPriceMax] = useState<number>(80000);
   const [minRating, setMinRating] = useState<number>(0);
 
-  // Amenity filters
   const [filterAmenities, setFilterAmenities] = useState({
     generator247: false,
     solarBackup: false,
@@ -61,8 +58,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
 
   const [selectedMapHotelId, setSelectedMapHotelId] = useState<string | null>(hotels[0]?.id || null);
 
-  // Area options
-  const lafiaAreas: LafiaArea[] = [
+  const locationAreas: LocationArea[] = [
     'GRA',
     'Jos Road',
     'Shendam Road',
@@ -73,53 +69,41 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
     'Government House Area',
   ];
 
-  // Filter & sort logic
-  const filteredHotels = hotels
-    .filter((hotel) => {
-      // Must be approved by admin
-      if (hotel.status !== 'approved') return false;
+  // Filter & sort with Paid Boost / Sponsored hotels ALWAYS floating to the top
+  const matchingHotels = hotels.filter((hotel) => {
+    if (hotel.status !== 'approved') return false;
+    if (searchArea !== 'all' && hotel.area !== searchArea) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const matchName = hotel.name.toLowerCase().includes(q);
+      const matchArea = hotel.area.toLowerCase().includes(q);
+      const matchAddress = hotel.address.toLowerCase().includes(q);
+      const matchLandmark = hotel.location.landmark.toLowerCase().includes(q);
+      if (!matchName && !matchArea && !matchAddress && !matchLandmark) return false;
+    }
+    if (hotel.rating < minRating) return false;
+    const minRoomPrice = Math.min(...hotel.rooms.map((r) => r.pricePerNight));
+    if (minRoomPrice > priceMax) return false;
 
-      // Area filter
-      if (searchArea !== 'all' && hotel.area !== searchArea) return false;
+    if (filterAmenities.generator247 && !hotel.amenities.generator247) return false;
+    if (filterAmenities.solarBackup && !hotel.amenities.solarBackup) return false;
+    if (filterAmenities.ac && !hotel.amenities.ac) return false;
+    if (filterAmenities.wifi && !hotel.amenities.wifi) return false;
+    if (filterAmenities.runningWater && !hotel.amenities.runningWater) return false;
+    if (filterAmenities.security247 && !hotel.amenities.security247) return false;
+    if (filterAmenities.parking && !hotel.amenities.parking) return false;
+    return true;
+  });
 
-      // Text query
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        const matchName = hotel.name.toLowerCase().includes(q);
-        const matchArea = hotel.area.toLowerCase().includes(q);
-        const matchAddress = hotel.address.toLowerCase().includes(q);
-        const matchLandmark = hotel.location.landmark.toLowerCase().includes(q);
-        if (!matchName && !matchArea && !matchAddress && !matchLandmark) return false;
-      }
-
-      // Min rating
-      if (hotel.rating < minRating) return false;
-
-      // Price filter (based on lowest room price)
-      const minRoomPrice = Math.min(...hotel.rooms.map((r) => r.pricePerNight));
-      if (minRoomPrice > priceMax) return false;
-
-      // Amenities filter
-      if (filterAmenities.generator247 && !hotel.amenities.generator247) return false;
-      if (filterAmenities.solarBackup && !hotel.amenities.solarBackup) return false;
-      if (filterAmenities.ac && !hotel.amenities.ac) return false;
-      if (filterAmenities.wifi && !hotel.amenities.wifi) return false;
-      if (filterAmenities.runningWater && !hotel.amenities.runningWater) return false;
-      if (filterAmenities.security247 && !hotel.amenities.security247) return false;
-      if (filterAmenities.parking && !hotel.amenities.parking) return false;
-
-      return true;
-    })
-    .sort((a, b) => {
-      const minPriceA = Math.min(...a.rooms.map((r) => r.pricePerNight));
-      const minPriceB = Math.min(...b.rooms.map((r) => r.pricePerNight));
-
-      if (sortBy === 'price_asc') return minPriceA - minPriceB;
-      if (sortBy === 'price_desc') return minPriceB - minPriceA;
-      if (sortBy === 'rating') return b.rating - a.rating;
-      if (sortBy === 'distance') return a.location.distanceFromCenterKm - b.location.distanceFromCenterKm;
-      return 0;
-    });
+  const filteredHotels = sortSponsoredFirst(matchingHotels, (a, b) => {
+    const minPriceA = Math.min(...a.rooms.map((r) => r.pricePerNight));
+    const minPriceB = Math.min(...b.rooms.map((r) => r.pricePerNight));
+    if (sortBy === 'price_asc') return minPriceA - minPriceB;
+    if (sortBy === 'price_desc') return minPriceB - minPriceA;
+    if (sortBy === 'rating') return b.rating - a.rating;
+    if (sortBy === 'distance') return a.location.distanceFromCenterKm - b.location.distanceFromCenterKm;
+    return 0;
+  });
 
   const toggleAmenity = (key: keyof typeof filterAmenities) => {
     setFilterAmenities((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -133,7 +117,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto pb-24 md:pb-12 animate-in fade-in">
-      {/* Hero Welcome Banner */}
+      {/* Deep-Green Luxury Hero Card with Centered Faint Logo Watermark */}
       <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 mb-6 bg-gradient-to-br from-[#173B27] via-[#1d4830] to-[#0f291b] text-stone-50 shadow-xl border border-[#173B27]/80">
         <div className="relative z-10 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2 mb-2.5">
@@ -146,14 +130,14 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif text-white">
-            Find & Tour Luxury Hotel Rooms
+            {heroHeadline}
           </h1>
           <p className="text-xs sm:text-sm text-stone-200/95 mt-2 leading-relaxed">
-            Preview air-conditioned suites with 360° panoramic virtual tours, lock rooms for 10 minutes, and pay securely via Paystack or with a 1-hour pay-at-hotel hold fee.
+            {heroSubheadline}
           </p>
         </div>
 
-        {/* Subtle luxury Palmnests logo watermark */}
+        {/* Centered Subtle Palmnests Logo Watermark (NEVER clipped) */}
         <img
           src={palmnestsLogo}
           alt=""
@@ -183,7 +167,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
             </div>
           </div>
 
-          {/* Area Selector */}
+          {/* Location Selector */}
           <div className="sm:col-span-4">
             <label className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">
               Location / City
@@ -195,7 +179,7 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                 className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold bg-stone-50 text-stone-900 outline-none focus:border-[#173B27] appearance-none"
               >
                 <option value="all">All Locations</option>
-                {lafiaAreas.map((area) => (
+                {locationAreas.map((area) => (
                   <option key={area} value={area}>
                     {area}
                   </option>
@@ -224,7 +208,6 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
               )}
             </button>
 
-            {/* View Mode Toggle (List vs Map) */}
             <div className="flex bg-[#F9F7F1] p-0.5 rounded-xl border border-stone-300">
               <button
                 onClick={() => setViewMode('list')}
@@ -256,7 +239,6 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
         {showFilterDrawer && (
           <div className="pt-4 mt-2 border-t border-stone-200 space-y-4 animate-in fade-in">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Max Price Slider */}
               <div>
                 <div className="flex justify-between text-xs font-bold text-stone-800 mb-1">
                   <span>Max Price per Night</span>
@@ -273,11 +255,8 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                 />
               </div>
 
-              {/* Min Rating */}
               <div>
-                <label className="block text-xs font-bold text-stone-800 mb-1">
-                  Guest Rating
-                </label>
+                <label className="block text-xs font-bold text-stone-800 mb-1">Guest Rating</label>
                 <select
                   value={minRating}
                   onChange={(e) => setMinRating(Number(e.target.value))}
@@ -290,12 +269,11 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                 </select>
               </div>
 
-              {/* Sort By */}
               <div>
                 <label className="block text-xs font-bold text-stone-800 mb-1">Sort Hotels By</label>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                   className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-stone-50 outline-none"
                 >
                   <option value="rating">Highest Guest Rating</option>
@@ -306,95 +284,34 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
               </div>
             </div>
 
-            {/* Essential Amenities Filter (Requirement 2) */}
             <div>
-              <span className="block text-xs font-bold text-stone-900 mb-2">
-                Essential Amenities
-              </span>
+              <span className="block text-xs font-bold text-stone-900 mb-2">Essential Amenities</span>
               <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => toggleAmenity('generator247')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.generator247
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <Zap className="w-3.5 h-3.5 text-[#B8863B]" />
-                  <span>24/7 Generator Power</span>
-                </button>
-
-                <button
-                  onClick={() => toggleAmenity('solarBackup')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.solarBackup
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#B8863B]" />
-                  <span>Solar Inverter Backup</span>
-                </button>
-
-                <button
-                  onClick={() => toggleAmenity('ac')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.ac
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <Wind className="w-3.5 h-3.5" />
-                  <span>Air Conditioning</span>
-                </button>
-
-                <button
-                  onClick={() => toggleAmenity('wifi')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.wifi
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <Wifi className="w-3.5 h-3.5" />
-                  <span>High-Speed Wi-Fi</span>
-                </button>
-
-                <button
-                  onClick={() => toggleAmenity('runningWater')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.runningWater
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <Droplets className="w-3.5 h-3.5" />
-                  <span>Continuous Water</span>
-                </button>
-
-                <button
-                  onClick={() => toggleAmenity('security247')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.security247
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>24/7 Security Guard</span>
-                </button>
-
-                <button
-                  onClick={() => toggleAmenity('parking')}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                    filterAmenities.parking
-                      ? 'bg-[#173B27] text-white border-[#173B27]'
-                      : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
-                  }`}
-                >
-                  <Car className="w-3.5 h-3.5" />
-                  <span>Secured Parking</span>
-                </button>
+                {[
+                  { key: 'generator247', label: '24/7 Generator Power', icon: Zap },
+                  { key: 'solarBackup', label: 'Solar Inverter Backup', icon: Sparkles },
+                  { key: 'ac', label: 'Air Conditioning', icon: Wind },
+                  { key: 'wifi', label: 'High-Speed Wi-Fi', icon: Wifi },
+                  { key: 'runningWater', label: 'Continuous Water', icon: Droplets },
+                  { key: 'security247', label: '24/7 Security Guard', icon: ShieldCheck },
+                  { key: 'parking', label: 'Secured Parking', icon: Car },
+                ].map(({ key, label, icon: Icon }) => {
+                  const active = filterAmenities[key as keyof typeof filterAmenities];
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => toggleAmenity(key as keyof typeof filterAmenities)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        active
+                          ? 'bg-[#173B27] text-white border-[#173B27]'
+                          : 'bg-stone-50 text-stone-700 border-stone-300 hover:bg-stone-100'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 text-[#B8863B]" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -406,12 +323,10 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
         <span className="text-xs text-stone-600 font-bold">
           Found {filteredHotels.length} verified hotel{filteredHotels.length === 1 ? '' : 's'}
         </span>
-        <span className="text-[11px] text-stone-500">
-          Showing best rates in NGN (₦)
-        </span>
+        <span className="text-[11px] text-stone-500">Showing best rates in NGN (₦)</span>
       </div>
 
-      {/* VIEW MODE 1: INTERACTIVE MAP VIEW */}
+      {/* Map vs Cards Grid */}
       {viewMode === 'map' ? (
         <div className="mb-6">
           <LafiaMap
@@ -422,7 +337,6 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
           />
         </div>
       ) : (
-        /* VIEW MODE 2: HOTEL CARDS GRID */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredHotels.map((hotel) => {
             const minPrice = Math.min(...hotel.rooms.map((r) => r.pricePerNight));
@@ -431,7 +345,11 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
             return (
               <div
                 key={hotel.id}
-                className="group bg-white rounded-3xl overflow-hidden border border-stone-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                className={`group bg-white rounded-3xl overflow-hidden border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col ${
+                  hotel.isSponsored
+                    ? 'border-[#B8863B]/60 ring-1 ring-[#B8863B]/20'
+                    : 'border-stone-200/90'
+                }`}
               >
                 {/* Photo & Badges */}
                 <div className="relative h-56 w-full overflow-hidden bg-stone-900">
@@ -443,21 +361,27 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-transparent to-transparent" />
 
-                  {/* Top badges */}
-                  <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#173B27]/90 backdrop-blur-md text-stone-100 border border-white/15">
-                      {hotel.area}
-                    </span>
+                  <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {hotel.isSponsored && (
+                        <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#B8863B] text-white shadow-md">
+                          <Crown className="w-3 h-3" />
+                          <span>Featured</span>
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#173B27]/90 backdrop-blur-md text-stone-100 border border-white/15">
+                        {hotel.area}
+                      </span>
+                    </div>
 
                     {has360 && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#B8863B] text-white shadow-md">
+                      <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-stone-950/75 backdrop-blur-md text-[#E3BA73] border border-[#B8863B]/40 shadow-md shrink-0">
                         <Eye className="w-3.5 h-3.5" />
-                        <span>360° Room Tour</span>
+                        <span>3D Tour</span>
                       </span>
                     )}
                   </div>
 
-                  {/* Distance from center & verified rating */}
                   <div className="absolute bottom-3 inset-x-3 text-white flex items-end justify-between">
                     <span className="text-xs text-stone-200 flex items-center gap-1 drop-shadow">
                       <MapPin className="w-3.5 h-3.5 text-[#D8AD64]" />
@@ -477,11 +401,8 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                     <h3 className="font-bold text-lg text-stone-900 font-serif leading-tight">
                       {hotel.name}
                     </h3>
-                    <p className="text-xs text-stone-600 line-clamp-2 mt-1">
-                      {hotel.tagline}
-                    </p>
+                    <p className="text-xs text-stone-600 line-clamp-2 mt-1">{hotel.tagline}</p>
 
-                    {/* Key Amenities Badges */}
                     <div className="flex flex-wrap gap-1.5 mt-3">
                       {hotel.amenities.generator247 && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#173B27]/8 text-[#173B27] border border-[#173B27]/20">
@@ -511,7 +432,6 @@ export const HotelDiscoveryView: React.FC<HotelDiscoveryViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Price & CTA Button */}
                   <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
                     <div>
                       <span className="text-[11px] text-stone-500 block">Starting from</span>

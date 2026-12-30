@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { User, UserRole } from '../types';
+import { User } from '../types';
+import { PLATFORM_TENANT_ID } from '../data/mockData';
 import {
   Mail,
   Phone,
-  Lock,
   X,
-  ArrowRight,
-  ShieldCheck,
   Smartphone,
-  CheckCircle2,
   RefreshCw,
 } from 'lucide-react';
 
@@ -41,6 +38,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
         setIsSubmitting(false);
         const newUser: User = {
           id: `user-${Date.now()}`,
+          tenant_id: PLATFORM_TENANT_ID,
           name: fullName || 'Palmnests Traveler',
           email: email || `${phone.replace(/\s+/g, '')}@palmnests.ng`,
           phone: phone,
@@ -61,6 +59,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
       setIsSubmitting(false);
       const newUser: User = {
         id: `user-${Date.now()}`,
+        tenant_id: PLATFORM_TENANT_ID,
         name: fullName || email.split('@')[0],
         email: email,
         phone: phone || '+234 803 000 0000',
@@ -79,6 +78,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess, onClose }) => {
       setIsSubmitting(false);
       const newUser: User = {
         id: `user-google-${Date.now()}`,
+        tenant_id: PLATFORM_TENANT_ID,
         name: 'Chinedu Okafor (Google)',
         email: 'chinedu.okafor@gmail.com',
         phone: '+234 803 234 5678',

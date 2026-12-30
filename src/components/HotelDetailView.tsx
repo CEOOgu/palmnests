@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
 import { Hotel, Room, User, Review, Booking } from '../types';
-import { formatNaira } from '../utils/bookingRules';
+import { formatNaira, getRoomAvailableUnits } from '../utils/bookingRules';
 import { PanoramaViewer } from './PanoramaViewer';
 import {
   Star,
   MapPin,
-  Phone,
   ShieldCheck,
   Zap,
   Wifi,
-  Wind,
   Car,
   Utensils,
-  Coffee,
   Check,
   Users,
   Bed,
@@ -20,18 +17,18 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
-  Tv,
-  Refrigerator,
-  Clock,
   Sparkles,
   MessageSquare,
   ArrowRight,
+  Maximize,
+  Cpu,
+  Crown,
 } from 'lucide-react';
 
 interface HotelDetailViewProps {
   hotel: Hotel;
   currentUser: User;
-  userBookings: Booking[];
+  allBookings: Booking[];
   lowDataMode: boolean;
   onBack: () => void;
   onBookRoom: (room: Room) => void;
@@ -41,7 +38,7 @@ interface HotelDetailViewProps {
 export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
   hotel,
   currentUser,
-  userBookings,
+  allBookings,
   lowDataMode,
   onBack,
   onBookRoom,
@@ -51,18 +48,26 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
   const [activePhotoIdx, setActivePhotoIdx] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<'rooms' | 'amenities' | 'reviews'>('rooms');
 
-  // Review modal state
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewTags, setReviewTags] = useState<string[]>(['24/7 Power', 'Clean Room']);
 
-  // Check if current user has a completed stay at this hotel
-  const hasCompletedStay = userBookings.some(
-    (b) => b.hotelId === hotel.id && b.status === 'completed' && b.userId === currentUser.id
+  const hasCompletedStay = allBookings.some(
+    (b) => b.hotel_id === hotel.hotel_id && b.status === 'completed' && b.userId === currentUser.id
   );
 
   const selectedRoom = hotel.rooms.find((r) => r.id === selectedRoomId) || hotel.rooms[0];
+
+  // Shared live availability across next 5 days (reflects both App & Walk-in bookings!)
+  const next5Days = Array.from({ length: 5 }).map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    const iso = d.toISOString().split('T')[0];
+    const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const unitsLeft = selectedRoom ? getRoomAvailableUnits(selectedRoom, allBookings, iso) : 0;
+    return { iso, label, unitsLeft };
+  });
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,7 +84,6 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
     });
     setReviewComment('');
     setShowReviewModal(false);
-    alert('Thank you! Your verified stay review was submitted.');
   };
 
   const toggleTag = (tag: string) => {
@@ -99,23 +103,27 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto pb-24 md:pb-12 animate-in fade-in">
-      {/* Top Navigation */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={onBack}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-[#173B27] text-xs font-bold transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Back to Hotels</span>
         </button>
-        <span className="text-xs text-stone-500 font-semibold">
-          Verified Property
+        <span className="text-xs text-stone-500 font-semibold flex items-center gap-1.5">
+          {hotel.isSponsored && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#B8863B] text-white text-[10px] font-extrabold">
+              <Crown className="w-3 h-3" /> Featured
+            </span>
+          )}
+          <span>Verified Property</span>
         </span>
       </div>
 
       {/* Main Hotel Banner & Photo Gallery */}
       <div className="relative rounded-3xl overflow-hidden bg-stone-900 shadow-xl border border-stone-200/50 mb-6">
-        <div className="relative h-64 sm:h-96 w-full">
+        <div className="relative h-60 sm:h-80 w-full">
           <img
             src={hotel.gallery[activePhotoIdx] || hotel.featuredImage}
             alt={hotel.name}
@@ -124,14 +132,13 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/30 to-transparent" />
 
-          {/* Photo Navigation arrows */}
           {hotel.gallery.length > 1 && (
             <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none">
               <button
                 onClick={() =>
                   setActivePhotoIdx((prev) => (prev > 0 ? prev - 1 : hotel.gallery.length - 1))
                 }
-                className="pointer-events-auto p-2 rounded-full bg-stone-900/60 backdrop-blur-md text-stone-100 hover:bg-stone-900 transition-colors"
+                className="pointer-events-auto p-2 rounded-full bg-stone-900/60 backdrop-blur-md text-stone-100 hover:bg-stone-900 transition-colors cursor-pointer"
                 aria-label="Previous photo"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -140,7 +147,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                 onClick={() =>
                   setActivePhotoIdx((prev) => (prev < hotel.gallery.length - 1 ? prev + 1 : 0))
                 }
-                className="pointer-events-auto p-2 rounded-full bg-stone-900/60 backdrop-blur-md text-stone-100 hover:bg-stone-900 transition-colors"
+                className="pointer-events-auto p-2 rounded-full bg-stone-900/60 backdrop-blur-md text-stone-100 hover:bg-stone-900 transition-colors cursor-pointer"
                 aria-label="Next photo"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -148,7 +155,6 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
             </div>
           )}
 
-          {/* Hotel Title Overlaid on Image */}
           <div className="absolute bottom-4 left-4 right-4 text-stone-50">
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#173B27]/90 text-stone-100 border border-white/15">
@@ -168,25 +174,10 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
             </p>
           </div>
         </div>
-
-        {/* Gallery Thumbnails Strip */}
-        <div className="flex items-center gap-2 p-3 bg-stone-900/95 overflow-x-auto">
-          {hotel.gallery.map((img, idx) => (
-            <button
-              key={idx}
-              onClick={() => setActivePhotoIdx(idx)}
-              className={`relative w-16 h-12 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                activePhotoIdx === idx ? 'border-[#B8863B] scale-105' : 'border-transparent opacity-60'
-              }`}
-            >
-              <img src={img} alt="" className="w-full h-full object-cover" />
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-stone-200 mb-6 bg-stone-100 p-1 rounded-2xl">
+      <div className="flex border-b border-stone-200 mb-6 bg-white p-1.5 rounded-2xl border shadow-xs">
         <button
           onClick={() => setActiveTab('rooms')}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -195,7 +186,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
-          Rooms & 360° Tours ({hotel.rooms.length})
+          Rooms & 3D Tours ({hotel.rooms.length})
         </button>
         <button
           onClick={() => setActiveTab('amenities')}
@@ -205,7 +196,7 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
-          Hotel Amenities & Power
+          Amenities & Power
         </button>
         <button
           onClick={() => setActiveTab('reviews')}
@@ -215,14 +206,13 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               : 'text-stone-600 hover:text-[#173B27]'
           }`}
         >
-          Guest Reviews ({hotel.reviewCount})
+          Reviews ({hotel.reviewCount})
         </button>
       </div>
 
-      {/* TAB 1: ROOMS & 360 PANORAMA */}
-      {activeTab === 'rooms' && (
+      {/* TAB 1: ROOMS & 3D-FIRST VIEWER */}
+      {activeTab === 'rooms' && selectedRoom && (
         <div className="space-y-6">
-          {/* Room Selector Pills */}
           <div className="flex gap-2 overflow-x-auto pb-1">
             {hotel.rooms.map((room) => (
               <button
@@ -231,36 +221,50 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                 className={`px-4 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
                   selectedRoom.id === room.id
                     ? 'bg-[#173B27] text-white shadow-md'
-                    : 'bg-stone-200/80 text-stone-700 hover:bg-stone-300'
+                    : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'
                 }`}
               >
                 <span>{room.name}</span>
-                <span className={`ml-2 font-mono ${selectedRoom.id === room.id ? 'text-[#E3BA73]' : 'text-[#8A6124]'}`}>
+                <span
+                  className={`ml-2 font-mono ${
+                    selectedRoom.id === room.id ? 'text-[#E3BA73]' : 'text-[#8A6124]'
+                  }`}
+                >
                   {formatNaira(room.pricePerNight)}
                 </span>
               </button>
             ))}
           </div>
 
-          {/* Active Room Card */}
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-sm space-y-6">
+            {/* Room Header + Explicit Room Size (sqm) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-5">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">
-                  {selectedRoom.type.replace('_', ' ')}
-                </span>
-                <h2 className="text-xl sm:text-2xl font-bold text-stone-900 mt-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#173B27] bg-[#173B27]/10 px-2.5 py-0.5 rounded-md">
+                    {selectedRoom.type.replace('_', ' ')}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#8A6124] bg-[#B8863B]/12 border border-[#B8863B]/30 px-2.5 py-0.5 rounded-md">
+                    <Maximize className="w-3 h-3" />
+                    {selectedRoom.sizeSqm} sqm
+                  </span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-stone-900 font-serif mt-1.5">
                   {selectedRoom.name}
                 </h2>
-                <div className="flex items-center gap-3 text-xs text-stone-600 mt-1 font-medium">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-stone-600 mt-1 font-medium">
                   <span className="flex items-center gap-1">
-                    <Bed className="w-4 h-4 text-emerald-700" />
+                    <Bed className="w-4 h-4 text-[#173B27]" />
                     {selectedRoom.bedSize}
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <Users className="w-4 h-4 text-emerald-700" />
+                    <Users className="w-4 h-4 text-[#173B27]" />
                     Max {selectedRoom.maxGuests} Guests
+                  </span>
+                  <span>•</span>
+                  <span className="font-bold text-[#173B27]">
+                    Floor Area: {selectedRoom.sizeSqm} sqm
                   </span>
                 </div>
               </div>
@@ -282,28 +286,50 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
               </div>
             </div>
 
-            {/* 360° Panorama Interactive Section (Lazy-Loaded for Data Efficiency) */}
+            {/* 3D-FIRST INTERACTIVE ROOM VIEWER */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-emerald-700" />
-                  <span>Interactive 360° Room Viewer</span>
+                  <Eye className="w-4 h-4 text-[#173B27]" />
+                  <span>360° / 3D Interactive Suite Tour</span>
                 </h3>
-                <span className="text-[11px] text-stone-500 font-medium">
-                  Google Street View Style Drag
+                <span className="text-[11px] text-[#8A6124] font-semibold">
+                  Open doors & zoom finishes
                 </span>
               </div>
               <PanoramaViewer
                 imageUrl={selectedRoom.panorama360.imageUrl}
                 roomName={selectedRoom.name}
+                areas3D={selectedRoom.areas3D}
+                photos={selectedRoom.photos}
+                gadgetBrands={selectedRoom.gadgetBrands}
                 lowDataMode={lowDataMode}
               />
             </div>
 
-            {/* Room Appliances & Features */}
+            {/* Verified Equipment & Gadget Brands */}
+            <div className="bg-[#F9F7F1] rounded-2xl p-4 border border-[#B8863B]/30">
+              <h3 className="font-bold text-sm text-[#173B27] flex items-center gap-2 mb-3">
+                <Cpu className="w-4 h-4 text-[#B8863B]" />
+                <span>Verified Equipment & Gadget Brands</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {selectedRoom.gadgetBrands.map((brand, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-800 shadow-2xs"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#B8863B] shrink-0" />
+                    <span>{brand}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Room Appliances & Comforts */}
             <div>
               <h3 className="font-bold text-sm text-stone-900 mb-3">
-                Room Appliances & In-Room Comforts
+                In-Room Appliances & Comforts
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {selectedRoom.appliances.map((appliance, idx) => (
@@ -311,34 +337,44 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                     key={idx}
                     className="flex items-center gap-2 bg-stone-50 p-2.5 rounded-xl border border-stone-200 text-xs text-stone-800 font-medium"
                   >
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[#173B27] shrink-0" />
                     <span className="truncate">{appliance}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Real-time Room Availability Calendar */}
+            {/* Real-Time Shared Availability Calendar (App + Front Desk synced) */}
             <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200">
               <div className="flex items-center justify-between mb-3">
                 <span className="font-bold text-xs text-stone-800 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-emerald-700" />
-                  <span>Real-Time Availability Calendar</span>
+                  <Calendar className="w-4 h-4 text-[#173B27]" />
+                  <span>Live Shared Availability Calendar (App + Front Desk)</span>
                 </span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                  {selectedRoom.totalInventory} Units Available
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#173B27]/10 text-[#173B27] font-bold">
+                  Total Inventory: {selectedRoom.totalInventory} Units
                 </span>
               </div>
-              <p className="text-xs text-stone-600 mb-2">
-                Rooms are instantly locked for 10 minutes when you proceed to checkout to prevent double-booking.
-              </p>
-              <div className="flex items-center gap-2 text-xs font-medium">
-                <span className="flex items-center gap-1 text-emerald-700">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Open for Booking
-                </span>
-                <span className="flex items-center gap-1 text-stone-400">
-                  <span className="w-2.5 h-2.5 rounded-full bg-stone-400" /> Booked / Held
-                </span>
+              <div className="grid grid-cols-5 gap-2">
+                {next5Days.map((d) => (
+                  <div
+                    key={d.iso}
+                    className={`p-2 rounded-xl border text-center ${
+                      d.unitsLeft > 0
+                        ? 'bg-white border-emerald-200'
+                        : 'bg-rose-50 border-rose-200'
+                    }`}
+                  >
+                    <span className="block text-[10px] font-bold text-stone-500">{d.label}</span>
+                    <span
+                      className={`block text-xs font-black mt-0.5 ${
+                        d.unitsLeft > 0 ? 'text-[#173B27]' : 'text-rose-700'
+                      }`}
+                    >
+                      {d.unitsLeft > 0 ? `${d.unitsLeft} Open` : 'Full'}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -349,129 +385,99 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
       {activeTab === 'amenities' && (
         <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-6">
           <div>
-            <h3 className="text-lg font-bold text-stone-900 mb-2">
-              About {hotel.name}
-            </h3>
-            <p className="text-sm text-stone-700 leading-relaxed">
-              {hotel.description}
-            </p>
+            <h3 className="text-lg font-bold text-stone-900 font-serif mb-2">About {hotel.name}</h3>
+            <p className="text-sm text-stone-700 leading-relaxed">{hotel.description}</p>
           </div>
-
-          <div>
-            <h4 className="font-bold text-sm text-stone-900 mb-3">
-              Essential Hotel Amenities
-            </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3">
-                <Zap className="w-5 h-5 text-emerald-700" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="p-3 rounded-2xl bg-[#173B27]/8 border border-[#173B27]/20 flex items-center gap-3">
+              <Zap className="w-5 h-5 text-[#173B27]" />
+              <div>
+                <p className="text-xs font-bold text-stone-900">24/7 Generator Power</p>
+                <p className="text-[10px] text-stone-600">Heavy-duty standby power</p>
+              </div>
+            </div>
+            {hotel.amenities.solarBackup && (
+              <div className="p-3 rounded-2xl bg-[#B8863B]/10 border border-[#B8863B]/30 flex items-center gap-3">
+                <Sparkles className="w-5 h-5 text-[#B8863B]" />
                 <div>
-                  <p className="text-xs font-bold text-stone-900">24/7 Generator Power</p>
-                  <p className="text-[10px] text-stone-600">Dual heavy generator backup</p>
+                  <p className="text-xs font-bold text-stone-900">Solar Inverter Backup</p>
+                  <p className="text-[10px] text-stone-600">Silent uninterrupted power</p>
                 </div>
               </div>
-
-              {hotel.amenities.solarBackup && (
-                <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-center gap-3">
-                  <Sparkles className="w-5 h-5 text-amber-700" />
-                  <div>
-                    <p className="text-xs font-bold text-stone-900">Solar Inverter Backup</p>
-                    <p className="text-[10px] text-stone-600">Silent uninterrupted power</p>
-                  </div>
-                </div>
-              )}
-
-              <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-emerald-700" />
-                <div>
-                  <p className="text-xs font-bold text-stone-900">24/7 Uniformed Security</p>
-                  <p className="text-[10px] text-stone-600">Gated perimeter & CCTV</p>
-                </div>
+            )}
+            <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
+              <ShieldCheck className="w-5 h-5 text-[#173B27]" />
+              <div>
+                <p className="text-xs font-bold text-stone-900">24/7 Uniformed Security</p>
+                <p className="text-[10px] text-stone-600">Gated perimeter & CCTV</p>
               </div>
-
-              <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
-                <Wifi className="w-5 h-5 text-emerald-700" />
-                <div>
-                  <p className="text-xs font-bold text-stone-900">High-Speed Wi-Fi</p>
-                  <p className="text-[10px] text-stone-600">Fiber connection throughout</p>
-                </div>
+            </div>
+            <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
+              <Wifi className="w-5 h-5 text-[#173B27]" />
+              <div>
+                <p className="text-xs font-bold text-stone-900">High-Speed Wi-Fi</p>
+                <p className="text-[10px] text-stone-600">Fiber internet throughout</p>
               </div>
-
-              <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
-                <Car className="w-5 h-5 text-emerald-700" />
-                <div>
-                  <p className="text-xs font-bold text-stone-900">Secured Parking</p>
-                  <p className="text-[10px] text-stone-600">Free parking inside compound</p>
-                </div>
+            </div>
+            <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
+              <Car className="w-5 h-5 text-[#173B27]" />
+              <div>
+                <p className="text-xs font-bold text-stone-900">Secured Parking</p>
+                <p className="text-[10px] text-stone-600">Free compound parking</p>
               </div>
-
-              <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
-                <Utensils className="w-5 h-5 text-emerald-700" />
-                <div>
-                  <p className="text-xs font-bold text-stone-900">On-site Restaurant</p>
-                  <p className="text-[10px] text-stone-600">Local & continental cuisine</p>
-                </div>
+            </div>
+            <div className="p-3 rounded-2xl bg-stone-100 border border-stone-200 flex items-center gap-3">
+              <Utensils className="w-5 h-5 text-[#173B27]" />
+              <div>
+                <p className="text-xs font-bold text-stone-900">On-Site Restaurant</p>
+                <p className="text-[10px] text-stone-600">Local & continental cuisine</p>
               </div>
             </div>
           </div>
-
           <div className="border-t border-stone-200 pt-4 flex items-center justify-between text-xs text-stone-600">
-            <span>Hotel Contact Desk: <b>{hotel.contactPhone}</b></span>
+            <span>Hotel Desk: <b>{hotel.contactPhone}</b></span>
             <span>Landmark: <b>{hotel.location.landmark}</b></span>
           </div>
         </div>
       )}
 
-      {/* TAB 3: REVIEWS & RATINGS */}
+      {/* TAB 3: REVIEWS */}
       {activeTab === 'reviews' && (
         <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-5">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-3xl font-black text-stone-900 font-serif">
-                  {hotel.rating}
-                </span>
-                <div>
-                  <div className="flex items-center text-[#B8863B]">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-4 h-4 ${
-                          i < Math.floor(hotel.rating) ? 'fill-[#B8863B]' : 'text-stone-300'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-xs text-stone-500 font-semibold">
-                    Based on {hotel.reviewCount} verified guest stays
-                  </span>
+            <div className="flex items-center gap-2">
+              <span className="text-3xl font-black text-stone-900 font-serif">{hotel.rating}</span>
+              <div>
+                <div className="flex items-center text-[#B8863B]">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-4 h-4 ${
+                        i < Math.floor(hotel.rating) ? 'fill-[#B8863B]' : 'text-stone-300'
+                      }`}
+                    />
+                  ))}
                 </div>
+                <span className="text-xs text-stone-500 font-semibold">
+                  Based on {hotel.reviewCount} verified guest stays
+                </span>
               </div>
             </div>
-
-            {/* Review Button Guard: Only guests with completed stay can review (Requirement 8) */}
-            <div>
-              {hasCompletedStay ? (
-                <button
-                  onClick={() => setShowReviewModal(true)}
-                  className="px-4 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Write Verified Review</span>
-                </button>
-              ) : (
-                <div className="text-right">
-                  <span className="text-xs font-semibold text-stone-500 block">
-                    Verified Reviews Only
-                  </span>
-                  <span className="text-[11px] text-stone-400">
-                    Complete a stay to leave a review
-                  </span>
-                </div>
-              )}
-            </div>
+            {hasCompletedStay ? (
+              <button
+                onClick={() => setShowReviewModal(true)}
+                className="px-4 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Write Verified Review</span>
+              </button>
+            ) : (
+              <span className="text-xs font-semibold text-stone-500">
+                Complete a stay to leave a verified review
+              </span>
+            )}
           </div>
 
-          {/* Sample Verified Reviews */}
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
               <div className="flex items-center justify-between">
@@ -481,142 +487,75 @@ export const HotelDetailView: React.FC<HotelDetailViewProps> = ({
                     Verified Stay
                   </span>
                 </div>
-                <div className="flex items-center text-[#B8863B]">
-                  <Star className="w-3.5 h-3.5 fill-[#B8863B]" />
-                  <span className="text-xs font-bold ml-1 text-stone-900">5.0</span>
-                </div>
+                <span className="text-xs font-bold text-stone-900 flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 fill-[#B8863B] text-[#B8863B]" /> 5.0
+                </span>
               </div>
               <p className="text-xs text-stone-700">
-                "The power did not blink once throughout my 3-day business conference. The AC was ice cold, and the 360 preview on Palmnests showed me exactly what the room looked like before I arrived."
+                "The power stayed on 24/7 and the 3D tour let me inspect the bathroom, LG inverter AC, and suite layout before booking."
               </p>
-              <div className="flex gap-1.5 flex-wrap">
-                <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
-                  #24/7 Power
-                </span>
-                <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
-                  #Clean Room
-                </span>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-xs text-stone-900">Kayode Babatunde</span>
-                  <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                    Verified Stay
-                  </span>
-                </div>
-                <div className="flex items-center text-[#B8863B]">
-                  <Star className="w-3.5 h-3.5 fill-[#B8863B]" />
-                  <span className="text-xs font-bold ml-1 text-stone-900">4.8</span>
-                </div>
-              </div>
-              <p className="text-xs text-stone-700">
-                "Used the 1-hour secure hold option while traveling into town. Arrived in 45 mins, gave front desk my booking code, and got my key instantly. Very seamless."
-              </p>
-              <div className="flex gap-1.5 flex-wrap">
-                <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
-                  #Tight Security
-                </span>
-                <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-medium">
-                  #Courteous Staff
-                </span>
-              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Review Submission Modal */}
+      {/* Review Modal */}
       {showReviewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full border border-stone-200 shadow-2xl">
-            <h3 className="text-lg font-bold text-stone-900 mb-1">
-              Rate Your Stay at {hotel.name}
-            </h3>
-            <p className="text-xs text-stone-500 mb-4">
-              Your feedback helps future guests choose with confidence.
-            </p>
-
-            <form onSubmit={handleReviewSubmit} className="space-y-4">
-              {/* Star Rating Select */}
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">
-                  Overall Rating
-                </label>
-                <div className="flex items-center gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      type="button"
-                      key={star}
-                      onClick={() => setReviewRating(star)}
-                      className="p-1 cursor-pointer transition-transform hover:scale-110"
-                    >
-                      <Star
-                        className={`w-7 h-7 ${
-                          star <= reviewRating
-                            ? 'fill-[#B8863B] text-[#B8863B]'
-                            : 'text-stone-300'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                  <span className="text-xs font-bold text-stone-800 ml-2">
-                    {reviewRating} of 5 Stars
-                  </span>
-                </div>
-              </div>
-
-              {/* Tag choices */}
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Highlight Key Aspects
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {availableTags.map((tag) => (
-                    <button
-                      type="button"
-                      key={tag}
-                      onClick={() => toggleTag(tag)}
-                      className={`text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
-                        reviewTags.includes(tag)
-                          ? 'bg-[#173B27] text-white border-[#173B27] font-bold'
-                          : 'bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200'
+            <h3 className="text-lg font-bold text-stone-900 mb-1">Rate Your Stay at {hotel.name}</h3>
+            <form onSubmit={handleReviewSubmit} className="space-y-4 mt-3">
+              <div className="flex items-center gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    type="button"
+                    key={star}
+                    onClick={() => setReviewRating(star)}
+                    className="p-1 cursor-pointer"
+                  >
+                    <Star
+                      className={`w-7 h-7 ${
+                        star <= reviewRating ? 'fill-[#B8863B] text-[#B8863B]' : 'text-stone-300'
                       }`}
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                </div>
+                    />
+                  </button>
+                ))}
               </div>
-
-              {/* Comments */}
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">
-                  Review Details
-                </label>
-                <textarea
-                  rows={3}
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Share details about the bed, power, Wi-Fi speed, and front desk service..."
-                  className="w-full p-3 rounded-xl border border-stone-300 text-xs text-stone-900 outline-none focus:border-[#173B27]"
-                  required
-                />
+              <div className="flex flex-wrap gap-1.5">
+                {availableTags.map((tag) => (
+                  <button
+                    type="button"
+                    key={tag}
+                    onClick={() => toggleTag(tag)}
+                    className={`text-xs px-2.5 py-1 rounded-full border cursor-pointer ${
+                      reviewTags.includes(tag)
+                        ? 'bg-[#173B27] text-white border-[#173B27] font-bold'
+                        : 'bg-stone-100 text-stone-700 border-stone-300'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
               </div>
-
-              <div className="flex items-center gap-2 pt-2">
+              <textarea
+                rows={3}
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="Share details about the room, appliances, and service..."
+                className="w-full p-3 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#173B27]"
+                required
+              />
+              <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowReviewModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 font-bold text-xs"
+                  className="flex-1 py-2.5 rounded-xl border border-stone-300 text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-stone-50 font-bold text-xs shadow-md"
+                  className="flex-1 py-2.5 rounded-xl bg-[#173B27] text-white text-xs font-bold cursor-pointer"
                 >
                   Submit Review
                 </button>

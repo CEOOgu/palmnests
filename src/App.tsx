@@ -1,636 +1,448 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Hotel,
-  Room,
-  Restaurant,
-  Booking,
-  User,
-  Review,
-  NotificationItem,
-  SystemSettings,
-  UserRole,
-} from './types';
-import {
-  INITIAL_HOTELS,
-  INITIAL_RESTAURANTS,
-  INITIAL_USERS,
-  INITIAL_BOOKINGS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_SYSTEM_SETTINGS,
-} from './data/mockData';
+import React, { useState } from 'react';
+import palmnestsLogo from '../palmnests-logo.png';
+import { PalmnestsProvider, usePalmnests } from './store/PalmnestsStore';
+import { Hotel, Room } from './types';
 import { HotelDiscoveryView } from './components/HotelDiscoveryView';
 import { HotelDetailView } from './components/HotelDetailView';
-import { RestaurantsView } from './components/RestaurantsView';
-import { OwnerDashboard } from './components/OwnerDashboard';
-import { AdminPanel } from './components/AdminPanel';
 import { BookingFlowModal } from './components/BookingFlowModal';
-import { UserProfileModal } from './components/UserProfileModal';
+import { RestaurantsView } from './components/RestaurantsView';
+import { MallsView } from './components/MallsView';
+import { ApartmentsView } from './components/ApartmentsView';
+import { ProfileView } from './components/ProfileView';
+import { AdminPanel } from './components/AdminPanel';
+import { StaffWorkspace } from './components/StaffWorkspace';
+import { OwnerDashboard } from './components/OwnerDashboard';
+import { ReceptionistDesk } from './components/ReceptionistDesk';
+import { LandlordDashboard } from './components/LandlordDashboard';
 import { AuthModal } from './components/AuthModal';
 import { NotificationsCenter } from './components/NotificationsCenter';
-import { evaluateCancellationRefund, formatNaira } from './utils/bookingRules';
-import palmnestsLogo from '../palmnests-logo.png';
 import {
-  Building,
-  Utensils,
-  User as UserIcon,
+  ArrowLeft,
   Bell,
-  ShieldCheck,
+  Building,
+  Eye,
+  Home,
+  Mail,
+  MessageCircle,
+  Phone,
+  ShoppingBag,
+  UserCircle,
+  Utensils,
   Zap,
-  Wifi,
-  Sparkles,
-  Sliders,
-  Settings,
-  Smartphone,
-  CheckCircle2,
-  AlertCircle,
-  Menu,
-  X,
-  Compass,
 } from 'lucide-react';
 
-export default function App() {
-  // Persistent state backed by localStorage
-  const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('palmnests_v2_users');
-    return saved ? JSON.parse(saved) : INITIAL_USERS;
-  });
+type ConsumerTab = 'hotels' | 'dining' | 'malls' | 'apartments' | 'profile';
 
-  const [currentUser, setCurrentUser] = useState<User>(() => {
-    const savedId = localStorage.getItem('palmnests_v2_current_user_id');
-    const matched = users.find((u) => u.id === savedId);
-    return matched || users[0];
-  });
+const PORTAL_META: Record<string, { title: string; badge: string }> = {
+  '/admin': { title: 'Platform Super Admin Console', badge: '/admin' },
+  '/staff': { title: 'Platform Staff Workspace', badge: '/staff' },
+  '/owner': { title: 'Hotel Owner Portal', badge: '/owner' },
+  '/desk': { title: 'Front Desk Reception Portal', badge: '/desk' },
+  '/landlord': { title: 'Rent House Landlord Portal', badge: '/landlord' },
+};
 
-  const [hotels, setHotels] = useState<Hotel[]>(() => {
-    const saved = localStorage.getItem('palmnests_v2_hotels');
-    return saved ? JSON.parse(saved) : INITIAL_HOTELS;
-  });
+const PalmnestsShell: React.FC = () => {
+  const {
+    users,
+    currentUser,
+    impersonation,
+    hotels,
+    restaurants,
+    malls,
+    apartments,
+    conciergeOrders,
+    bookings,
+    notifications,
+    settings,
+    lowDataMode,
+    route,
+    navigate,
+    setLowDataMode,
+    switchRoleUser,
+    exitImpersonation,
+    addUser,
+    addBooking,
+    cancelBooking,
+    submitConciergeOrder,
+    submitLandlordInquiry,
+    addNotification,
+    markNotificationAsRead,
+    addReview,
+  } = usePalmnests();
 
-  const [restaurants, setRestaurants] = useState<Restaurant[]>(() => {
-    const saved = localStorage.getItem('palmnests_v2_restaurants');
-    return saved ? JSON.parse(saved) : INITIAL_RESTAURANTS;
-  });
+  const [consumerTab, setConsumerTab] = useState<ConsumerTab>('hotels');
+  const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
+  const [bookingContext, setBookingContext] = useState<{ hotel: Hotel; room: Room } | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
-  const [bookings, setBookings] = useState<Booking[]>(() => {
-    const saved = localStorage.getItem('palmnests_v2_bookings');
-    return saved ? JSON.parse(saved) : INITIAL_BOOKINGS;
-  });
+  const isPortalRoute = route !== '/';
+  const approvedHotels = hotels.filter((h) => h.status === 'approved');
+  const selectedHotel = selectedHotelId
+    ? hotels.find((h) => h.id === selectedHotelId) || null
+    : null;
+  const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
-    const saved = localStorage.getItem('palmnests_v2_notifications');
-    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
-  });
+  const consumerNavItems: { id: ConsumerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'hotels', label: 'Hotels', icon: Building },
+    { id: 'dining', label: 'Dining', icon: Utensils },
+    { id: 'malls', label: 'Malls', icon: ShoppingBag },
+    { id: 'apartments', label: 'Apartments', icon: Home },
+    { id: 'profile', label: 'Profile', icon: UserCircle },
+  ];
 
-  const [settings, setSettings] = useState<SystemSettings>(() => {
-    const saved = localStorage.getItem('palmnests_v2_settings');
-    return saved ? JSON.parse(saved) : INITIAL_SYSTEM_SETTINGS;
-  });
-
-  const [lowDataMode, setLowDataMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('palmnests_v2_low_data');
-    return saved === 'true';
-  });
-
-  // Navigation State
-  const [activeTab, setActiveTab] = useState<'hotels' | 'restaurants' | 'owner' | 'admin'>('hotels');
-  const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
-
-  // Active Modals
-  const [bookingRoomTarget, setBookingRoomTarget] = useState<{ hotel: Hotel; room: Room } | null>(null);
-  const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
-  const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
-  const [showNotifications, setShowNotifications] = useState<boolean>(false);
-
-  // Sync to LocalStorage
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_users', JSON.stringify(users));
-  }, [users]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_current_user_id', currentUser.id);
-  }, [currentUser]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_hotels', JSON.stringify(hotels));
-  }, [hotels]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_restaurants', JSON.stringify(restaurants));
-  }, [restaurants]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_bookings', JSON.stringify(bookings));
-  }, [bookings]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_notifications', JSON.stringify(notifications));
-  }, [notifications]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_settings', JSON.stringify(settings));
-  }, [settings]);
-
-  useEffect(() => {
-    localStorage.setItem('palmnests_v2_low_data', String(lowDataMode));
-  }, [lowDataMode]);
-
-  // Notifications helper
-  const addNotification = (
-    title: string,
-    message: string,
-    type: NotificationItem['type'] = 'booking',
-    bookingCode?: string,
-    channel: NotificationItem['channel'] = 'sms_alert'
-  ) => {
-    const newItem: NotificationItem = {
-      id: `notif-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      userId: currentUser.id,
-      title,
-      message,
-      type,
-      channel,
-      timestamp: new Date().toISOString(),
-      read: false,
-      bookingCode,
-    };
-    setNotifications((prev) => [newItem, ...prev]);
-  };
-
-  const markNotificationAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  };
-
-  // Booking handlers
-  const handleBookingCompleted = (newBooking: Booking) => {
-    setBookings((prev) => [newBooking, ...prev]);
-  };
-
-  // Check-in code verification by Hotel Owner
-  const handleVerifyCheckInCode = (code: string) => {
-    const cleanCode = code.trim().toUpperCase();
-    const matched = bookings.find((b) => b.bookingCode.toUpperCase() === cleanCode);
-
-    if (!matched) {
-      return {
-        success: false,
-        message: `Booking code "${cleanCode}" was not found in Palmnests reservations.`,
-      };
-    }
-
-    if (matched.status === 'checked_in') {
-      return {
-        success: false,
-        message: `Guest ${matched.userName} is ALREADY checked in with code ${cleanCode}.`,
-        booking: matched,
-      };
-    }
-
-    if (matched.status === 'cancelled') {
-      return {
-        success: false,
-        message: `This reservation was cancelled by the guest.`,
-        booking: matched,
-      };
-    }
-
-    // Update status to checked_in
-    setBookings((prev) =>
-      prev.map((b) =>
-        b.id === matched.id
-          ? { ...b, status: 'checked_in' as const, checkedInAt: new Date().toISOString() }
-          : b
-      )
-    );
-
-    addNotification(
-      'Arrival Confirmed at Front Desk',
-      `Welcome to ${matched.hotelName}! Your arrival was verified with code ${cleanCode}.`,
-      'booking',
-      cleanCode,
-      'in_app'
-    );
-
-    return {
-      success: true,
-      message: `Verified! Guest ${matched.userName} checked in successfully.`,
-      booking: { ...matched, status: 'checked_in' as const },
-    };
-  };
-
-  // Block room date by owner
-  const handleBlockRoomDate = (hotelId: string, roomId: string, date: string) => {
-    setHotels((prev) =>
-      prev.map((h) => {
-        if (h.id !== hotelId) return h;
-        return {
-          ...h,
-          rooms: h.rooms.map((r) =>
-            r.id === roomId
-              ? { ...r, blockedDates: [...r.blockedDates, date] }
-              : r
-          ),
-        };
-      })
-    );
-  };
-
-  // Add room by owner
-  const handleAddRoom = (hotelId: string, roomData: Omit<Room, 'id'>) => {
-    const newRoom: Room = {
-      ...roomData,
-      id: `room-${Date.now()}`,
-    };
-    setHotels((prev) =>
-      prev.map((h) => (h.id === hotelId ? { ...h, rooms: [...h.rooms, newRoom] } : h))
-    );
-  };
-
-  // Cancel booking
-  const handleCancelBooking = (bookingId: string) => {
-    const target = bookings.find((b) => b.id === bookingId);
-    if (!target) return;
-
-    const evaluation = evaluateCancellationRefund(target);
-
-    setBookings((prev) =>
-      prev.map((b) =>
-        b.id === bookingId
-          ? {
-              ...b,
-              status: evaluation.refundAmount > 0 ? 'refunded' : 'cancelled',
-              refundAmount: evaluation.refundAmount,
-              refundStatus: evaluation.refundType,
-              cancelledAt: new Date().toISOString(),
-            }
-          : b
-      )
-    );
-
-    addNotification(
-      'Booking Cancelled',
-      `Your reservation ${target.bookingCode} at ${target.hotelName} was cancelled. ${evaluation.policyNote}`,
-      'cancellation',
-      target.bookingCode,
-      'sms_alert'
-    );
-  };
-
-  // Admin handlers
-  const handleApproveHotel = (hotelId: string) => {
-    setHotels((prev) =>
-      prev.map((h) => (h.id === hotelId ? { ...h, status: 'approved' } : h))
-    );
-    alert('Hotel approved and published to the discovery listing!');
-  };
-
-  const handleRejectHotel = (hotelId: string) => {
-    setHotels((prev) =>
-      prev.map((h) => (h.id === hotelId ? { ...h, status: 'rejected' } : h))
-    );
-  };
-
-  const handleToggleUserBan = (userId: string) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, isBanned: !u.isBanned } : u))
-    );
-  };
-
-  const handleProcessRefund = (bookingId: string) => {
-    handleCancelBooking(bookingId);
-  };
-
-  const handleAddReview = (reviewData: Omit<Review, 'id' | 'date'>) => {
-    // If it's hotel review, update hotel rating average
-    if (reviewData.targetType === 'hotel') {
-      setHotels((prev) =>
-        prev.map((h) => {
-          if (h.id !== reviewData.targetId) return h;
-          const newCount = h.reviewCount + 1;
-          const newRating = Number(
-            ((h.rating * h.reviewCount + reviewData.rating) / newCount).toFixed(1)
-          );
-          return { ...h, rating: newRating, reviewCount: newCount };
-        })
-      );
+  const handleLogoClick = () => {
+    setSelectedHotelId(null);
+    setConsumerTab('hotels');
+    if (route !== '/') {
+      navigate('/');
     }
   };
-
-  const unreadNotifsCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-[#F9F7F1] text-stone-900 font-sans selection:bg-[#173B27]/15">
-      {/* Top Application Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-[#173B27] border-b border-stone-200/90 shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between gap-3">
-          {/* Logo */}
+    <div className="min-h-screen bg-[#F9F7F1] text-stone-900 flex flex-col">
+      {/* SUPER ADMIN "VIEW AS..." IMPERSONATION BANNER */}
+      {impersonation && (
+        <div className="bg-[#B8863B] text-white px-4 py-2.5 text-xs font-bold flex flex-wrap items-center justify-between gap-2 z-50">
+          <div className="flex items-center gap-2">
+            <Eye className="w-4 h-4 shrink-0" />
+            <span>
+              Super Admin Impersonation Active — Viewing as{' '}
+              <b>{impersonation.targetUser.name}</b> ({impersonation.targetUser.role.replace('_', ' ')})
+            </span>
+          </div>
           <button
-            type="button"
-            onClick={() => {
-              setActiveTab('hotels');
-              setSelectedHotel(null);
-            }}
-            className="flex items-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#173B27]/40 rounded-xl shrink-0"
+            onClick={exitImpersonation}
+            className="px-3 py-1 rounded-full bg-[#173B27] hover:bg-[#0f291b] text-white font-extrabold text-[11px] cursor-pointer shadow-xs"
+          >
+            Exit Back to Super Admin
+          </button>
+        </div>
+      )}
+
+      {/* CRISP WHITE TOP NAVIGATION BAR */}
+      <header className="sticky top-0 z-40 bg-white border-b border-stone-200/80 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+          {/* Brand Logo (Exact Imported Asset, No Duplicate Text, No City Badge) */}
+          <button
+            onClick={handleLogoClick}
             aria-label="Palmnests Home"
+            className="flex items-center shrink-0 cursor-pointer focus:outline-none"
           >
             <img
               src={palmnestsLogo}
               alt="Palmnests"
               className="h-14 sm:h-16 w-auto object-contain"
-              referrerPolicy="no-referrer"
             />
           </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#F9F7F1] p-1 rounded-2xl border border-stone-200/90">
-            <button
-              onClick={() => {
-                setActiveTab('hotels');
-                setSelectedHotel(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'hotels'
-                  ? 'bg-[#173B27] text-white shadow-sm'
-                  : 'text-[#173B27]/80 hover:text-[#173B27] hover:bg-white/80'
-              }`}
-            >
-              Hotels & Stays
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('restaurants');
-                setSelectedHotel(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'restaurants'
-                  ? 'bg-[#173B27] text-white shadow-sm'
-                  : 'text-[#173B27]/80 hover:text-[#173B27] hover:bg-white/80'
-              }`}
-            >
-              Restaurants & Dining
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('owner');
-                setSelectedHotel(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'owner'
-                  ? 'bg-[#173B27] text-white shadow-sm'
-                  : 'text-[#173B27]/80 hover:text-[#173B27] hover:bg-white/80'
-              }`}
-            >
-              Hotel Owner Portal
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('admin');
-                setSelectedHotel(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'admin'
-                  ? 'bg-[#B8863B] text-white shadow-sm'
-                  : 'text-[#9A6E2A] hover:text-[#173B27] hover:bg-white/80'
-              }`}
-            >
-              Admin HQ
-            </button>
-          </nav>
+          {/* Center Navigation: Consumer 5-Tab Bar OR Management Portal Header */}
+          {!isPortalRoute ? (
+            <nav className="hidden md:flex items-center gap-1">
+              {consumerNavItems.map((item) => {
+                const Icon = item.icon;
+                const active = consumerTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setConsumerTab(item.id);
+                      if (item.id !== 'hotels') setSelectedHotelId(null);
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#173B27] text-white shadow-xs'
+                        : 'text-[#173B27] hover:bg-[#F9F7F1]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="hidden sm:flex items-center gap-2">
+                <span className="font-mono text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#173B27] text-white">
+                  {PORTAL_META[route]?.badge || route}
+                </span>
+                <span className="text-xs font-extrabold text-[#173B27] truncate">
+                  {PORTAL_META[route]?.title || 'Management Portal'}
+                </span>
+              </div>
+              <button
+                onClick={() => {
+                  setConsumerTab('hotels');
+                  navigate('/');
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#F9F7F1] border border-stone-300 hover:border-[#173B27] text-[#173B27] font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Consumer App</span>
+              </button>
+            </div>
+          )}
 
-          {/* Header Controls: Low-Data Mode, Notifications, Persona Switcher */}
-          <div className="flex items-center gap-2">
-            {/* Low Data Mode Toggle (Requirement 13) */}
+          {/* Right Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Low-Data Mode Toggle */}
             <button
               onClick={() => setLowDataMode(!lowDataMode)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+              title="Toggle Low-Data Mode (lazy-loads 360° panoramas)"
+              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1 transition-all cursor-pointer ${
                 lowDataMode
-                  ? 'bg-[#173B27] text-white border-[#173B27] shadow-xs'
-                  : 'bg-[#F9F7F1] text-[#173B27] border-stone-200 hover:bg-stone-100'
+                  ? 'bg-[#B8863B] text-white border-[#B8863B]'
+                  : 'bg-[#F9F7F1] text-[#173B27] border-stone-200 hover:border-[#173B27]'
               }`}
-              title="Low-Data Mode optimizes bandwidth on slow mobile networks by compressing images and lazy-loading 360° virtual tours"
             >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">
-                {lowDataMode ? 'Low-Data: ON' : 'Low-Data: OFF'}
-              </span>
+              <Zap className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{lowDataMode ? 'Low-Data On' : 'Low-Data'}</span>
             </button>
 
             {/* Notifications Bell */}
             <button
               onClick={() => setShowNotifications(true)}
-              className="relative p-2 rounded-xl bg-[#F9F7F1] border border-stone-200 text-[#173B27] hover:bg-stone-100 transition-colors cursor-pointer"
-              aria-label="Open notifications"
+              aria-label="Notifications"
+              className="relative p-2 rounded-xl bg-[#F9F7F1] border border-stone-200 text-[#173B27] hover:border-[#173B27] transition-all cursor-pointer"
             >
               <Bell className="w-4 h-4" />
-              {unreadNotifsCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B8863B] text-white text-[10px] font-black flex items-center justify-center shadow-xs">
-                  {unreadNotifsCount}
+              {unreadNotifCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B8863B] text-white text-[9px] font-black flex items-center justify-center">
+                  {unreadNotifCount}
                 </span>
               )}
             </button>
 
-            {/* Active User / Profile Button */}
+            {/* Account Button */}
             <button
-              onClick={() => setShowProfileModal(true)}
-              className="flex items-center gap-2 p-1 pl-2 pr-2.5 rounded-xl bg-[#F9F7F1] border border-stone-200 hover:bg-stone-100 transition-all cursor-pointer text-left"
+              onClick={() => setShowAuthModal(true)}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#173B27] hover:bg-[#1f4e34] text-white font-bold text-xs cursor-pointer"
             >
-              <div className="w-7 h-7 rounded-lg bg-[#B8863B] text-white font-bold flex items-center justify-center text-xs shadow-xs">
-                {currentUser.name.charAt(0)}
-              </div>
-              <div className="hidden lg:block text-xs leading-none">
-                <span className="font-bold text-[#173B27] block truncate max-w-[100px]">
-                  {currentUser.name.split(' ')[0]}
-                </span>
-                <span className="text-[10px] text-[#9A6E2A] uppercase tracking-wider font-semibold">
-                  {currentUser.role}
-                </span>
-              </div>
+              <span className="max-w-[110px] truncate">{currentUser.name.split(' ')[0]}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 py-6">
-        {/* Active Tab View */}
-        {selectedHotel ? (
-          <HotelDetailView
-            hotel={selectedHotel}
-            currentUser={currentUser}
-            userBookings={bookings}
-            lowDataMode={lowDataMode}
-            onBack={() => setSelectedHotel(null)}
-            onBookRoom={(room) => setBookingRoomTarget({ hotel: selectedHotel, room })}
-            onAddReview={handleAddReview}
-          />
-        ) : activeTab === 'hotels' ? (
-          <HotelDiscoveryView
-            hotels={hotels}
-            lowDataMode={lowDataMode}
-            onSelectHotel={(hotel) => setSelectedHotel(hotel)}
-          />
-        ) : activeTab === 'restaurants' ? (
-          <RestaurantsView
-            restaurants={restaurants}
-            currentUser={currentUser}
-            lowDataMode={lowDataMode}
-            onAddReview={handleAddReview}
-          />
-        ) : activeTab === 'owner' ? (
-          <OwnerDashboard
-            currentUser={currentUser}
-            hotels={hotels}
-            bookings={bookings}
-            commissionRate={settings.commissionRate}
-            onAddHotel={(hotelData) => {
-              const newHotel: Hotel = {
-                ...hotelData,
-                id: `hotel-${Date.now()}`,
-                status: 'pending', // Requires admin approval!
-                createdAt: new Date().toISOString(),
-              };
-              setHotels((prev) => [newHotel, ...prev]);
-              alert('Hotel listing submitted! It will appear in search once approved by admin.');
-            }}
-            onAddRoom={handleAddRoom}
-            onVerifyCheckInCode={handleVerifyCheckInCode}
-            onBlockRoomDate={handleBlockRoomDate}
-          />
-        ) : (
-          <AdminPanel
-            hotels={hotels}
-            restaurants={restaurants}
-            bookings={bookings}
-            users={users}
-            settings={settings}
-            onUpdateCommissionRate={(rate) =>
-              setSettings((prev) => ({ ...prev, commissionRate: rate }))
-            }
-            onApproveHotel={handleApproveHotel}
-            onRejectHotel={handleRejectHotel}
-            onApproveRestaurant={(id) => {
-              setRestaurants((prev) =>
-                prev.map((r) => (r.id === id ? { ...r, status: 'approved' } : r))
-              );
-            }}
-            onToggleUserBan={handleToggleUserBan}
-            onProcessRefund={handleProcessRefund}
-          />
+      {/* MAIN VIEWPORT */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+        {/* CONSUMER ROUTES (/) */}
+        {!isPortalRoute && (
+          <>
+            {consumerTab === 'hotels' &&
+              (selectedHotel ? (
+                <HotelDetailView
+                  hotel={selectedHotel}
+                  currentUser={currentUser}
+                  allBookings={bookings}
+                  lowDataMode={lowDataMode}
+                  onBack={() => setSelectedHotelId(null)}
+                  onBookRoom={(room) => setBookingContext({ hotel: selectedHotel, room })}
+                  onAddReview={addReview}
+                />
+              ) : (
+                <HotelDiscoveryView
+                  hotels={approvedHotels}
+                  lowDataMode={lowDataMode}
+                  heroHeadline={settings.cms.heroHeadline}
+                  heroSubheadline={settings.cms.heroSubheadline}
+                  onSelectHotel={(hotel) => setSelectedHotelId(hotel.id)}
+                />
+              ))}
+
+            {consumerTab === 'dining' && (
+              <RestaurantsView
+                restaurants={restaurants.filter((r) => r.status === 'approved')}
+                currentUser={currentUser}
+                lowDataMode={lowDataMode}
+                onAddReview={addReview}
+                onSubmitConciergeOrder={submitConciergeOrder}
+              />
+            )}
+
+            {consumerTab === 'malls' && (
+              <MallsView
+                malls={malls.filter((m) => m.status === 'approved')}
+                currentUser={currentUser}
+                lowDataMode={lowDataMode}
+                onSubmitConciergeOrder={submitConciergeOrder}
+              />
+            )}
+
+            {consumerTab === 'apartments' && (
+              <ApartmentsView
+                apartmentsLive={settings.cms.apartmentsLive}
+                apartments={apartments}
+                lowDataMode={lowDataMode}
+                onSubmitLandlordInquiry={submitLandlordInquiry}
+              />
+            )}
+
+            {consumerTab === 'profile' && (
+              <ProfileView
+                currentUser={currentUser}
+                allUsers={users}
+                bookings={bookings}
+                conciergeOrders={conciergeOrders}
+                onCancelBooking={cancelBooking}
+                onSwitchRolePortal={(user, targetRoute) => {
+                  switchRoleUser(user, targetRoute);
+                  if (targetRoute === '/') {
+                    setConsumerTab('hotels');
+                    setSelectedHotelId(null);
+                  }
+                }}
+              />
+            )}
+          </>
         )}
+
+        {/* DEDICATED MANAGEMENT PORTAL ROUTES */}
+        {route === '/admin' && <AdminPanel />}
+        {route === '/staff' && <StaffWorkspace />}
+        {route === '/owner' && <OwnerDashboard />}
+        {route === '/desk' && <ReceptionistDesk />}
+        {route === '/landlord' && <LandlordDashboard />}
       </main>
 
-      {/* Mobile-First Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-2 py-1 shadow-2xl flex items-center justify-around">
-        <button
-          onClick={() => {
-            setActiveTab('hotels');
-            setSelectedHotel(null);
-          }}
-          className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
-            activeTab === 'hotels' && !selectedHotel
-              ? 'text-[#173B27] font-extrabold'
-              : 'text-stone-500 hover:text-[#173B27]'
-          }`}
-        >
-          <Building className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">Hotels</span>
-        </button>
+      {/* LIVE CMS CONSUMER FOOTER (Shown on Public Consumer App) */}
+      {!isPortalRoute && (
+        <footer className="bg-white border-t border-stone-200 mt-10 pb-24 md:pb-10 pt-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-stone-600">
+            <div className="space-y-2">
+              <img
+                src={palmnestsLogo}
+                alt="Palmnests"
+                className="h-11 w-auto object-contain"
+              />
+              <p className="text-[11px] text-stone-500 leading-relaxed max-w-xs">
+                Verified 360° luxury stays, concierge dining &amp; shopping delivery, and modern hospitality management across cities.
+              </p>
+            </div>
 
-        <button
-          onClick={() => {
-            setActiveTab('restaurants');
-            setSelectedHotel(null);
-          }}
-          className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
-            activeTab === 'restaurants'
-              ? 'text-[#173B27] font-extrabold'
-              : 'text-stone-500 hover:text-[#173B27]'
-          }`}
-        >
-          <Utensils className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">Dining</span>
-        </button>
+            <div className="space-y-2">
+              <h4 className="font-extrabold uppercase tracking-wider text-[11px] text-[#173B27]">
+                Concierge &amp; Support
+              </h4>
+              <div className="space-y-1.5 text-[11px]">
+                <p className="flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-[#B8863B]" />
+                  <span>{settings.cms.supportPhone}</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <MessageCircle className="w-3.5 h-3.5 text-[#B8863B]" />
+                  <a
+                    href={settings.cms.supportWhatsApp}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#173B27] font-bold hover:underline"
+                  >
+                    WhatsApp Concierge Support
+                  </a>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Mail className="w-3.5 h-3.5 text-[#B8863B]" />
+                  <span>{settings.cms.contactEmail}</span>
+                </p>
+              </div>
+            </div>
 
-        <button
-          onClick={() => {
-            setActiveTab('owner');
-            setSelectedHotel(null);
-          }}
-          className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
-            activeTab === 'owner'
-              ? 'text-[#173B27] font-extrabold'
-              : 'text-stone-500 hover:text-[#173B27]'
-          }`}
-        >
-          <ShieldCheck className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">Owner Hub</span>
-        </button>
+            <div className="space-y-2">
+              <h4 className="font-extrabold uppercase tracking-wider text-[11px] text-[#173B27]">
+                Follow Palmnests
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: 'Instagram', href: settings.cms.socialLinks.instagram },
+                  { label: 'X / Twitter', href: settings.cms.socialLinks.x },
+                  { label: 'Facebook', href: settings.cms.socialLinks.facebook },
+                  { label: 'TikTok', href: settings.cms.socialLinks.tiktok },
+                ].map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-xl bg-[#F9F7F1] border border-stone-200 hover:border-[#173B27] text-[#173B27] font-bold text-[11px]"
+                  >
+                    {social.label}
+                  </a>
+                ))}
+              </div>
+              <p className="text-[10px] text-stone-400 pt-1">
+                © {new Date().getFullYear()} Palmnests Hospitality Technologies.
+              </p>
+            </div>
+          </div>
+        </footer>
+      )}
 
-        <button
-          onClick={() => {
-            setActiveTab('admin');
-            setSelectedHotel(null);
-          }}
-          className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-colors cursor-pointer ${
-            activeTab === 'admin'
-              ? 'text-[#B8863B] font-extrabold'
-              : 'text-stone-500 hover:text-[#173B27]'
-          }`}
+      {/* PUBLIC CONSUMER 5-TAB MOBILE BOTTOM BAR (No Owner Hub or Admin) */}
+      {!isPortalRoute && (
+        <nav
+          aria-label="Mobile Navigation"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
         >
-          <Settings className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">Admin</span>
-        </button>
+          <div className="grid grid-cols-5 h-16 px-1">
+            {consumerNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = consumerTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setConsumerTab(item.id);
+                    if (item.id !== 'hotels') setSelectedHotelId(null);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold transition-all cursor-pointer ${
+                    active ? 'text-[#173B27]' : 'text-stone-400'
+                  }`}
+                >
+                  <div
+                    className={`p-1.5 rounded-xl transition-all ${
+                      active ? 'bg-[#173B27]/10 text-[#173B27]' : ''
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
-        <button
-          onClick={() => setShowProfileModal(true)}
-          className="flex flex-col items-center py-1.5 px-3 rounded-xl text-stone-500 hover:text-[#173B27] transition-colors cursor-pointer"
-        >
-          <UserIcon className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">Profile</span>
-        </button>
-      </nav>
-
-      {/* MODAL 1: BOOKING & CHECKOUT MODAL (WITH 10-MIN LOCK) */}
-      {bookingRoomTarget && (
+      {/* BOOKING FLOW MODAL */}
+      {bookingContext && (
         <BookingFlowModal
-          hotel={bookingRoomTarget.hotel}
-          room={bookingRoomTarget.room}
+          hotel={bookingContext.hotel}
+          room={bookingContext.room}
           currentUser={currentUser}
-          onClose={() => setBookingRoomTarget(null)}
-          onBookingCompleted={handleBookingCompleted}
-          onSendNotification={addNotification}
-        />
-      )}
-
-      {/* MODAL 2: USER PROFILE & BOOKINGS HISTORY */}
-      {showProfileModal && (
-        <UserProfileModal
-          currentUser={currentUser}
-          allUsers={users}
-          bookings={bookings}
-          onSwitchUser={(user) => {
-            setCurrentUser(user);
-            setShowProfileModal(false);
+          onClose={() => setBookingContext(null)}
+          onBookingCompleted={(newBooking) => {
+            addBooking(newBooking);
           }}
-          onCancelBooking={handleCancelBooking}
-          onClose={() => setShowProfileModal(false)}
+          onSendNotification={(title, message, type, bookingCode) => {
+            addNotification(title, message, type, bookingCode, 'sms_alert');
+          }}
         />
       )}
 
-      {/* MODAL 3: AUTH MODAL (SIGN IN / SIGN UP) */}
+      {/* AUTH MODAL */}
       {showAuthModal && (
         <AuthModal
-          onSuccess={(user) => {
-            setUsers((prev) => [user, ...prev]);
-            setCurrentUser(user);
+          onSuccess={(newUser) => {
+            addUser(newUser);
             setShowAuthModal(false);
           }}
           onClose={() => setShowAuthModal(false)}
         />
       )}
 
-      {/* MODAL 4: NOTIFICATIONS CENTER */}
+      {/* NOTIFICATIONS DRAWER */}
       {showNotifications && (
         <NotificationsCenter
           notifications={notifications}
@@ -640,4 +452,14 @@ export default function App() {
       )}
     </div>
   );
+};
+
+export function App() {
+  return (
+    <PalmnestsProvider>
+      <PalmnestsShell />
+    </PalmnestsProvider>
+  );
 }
+
+export default App;
